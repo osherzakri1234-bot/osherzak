@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.cargo.field'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.cargo.field'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // מפתח חתימה קבוע (מגיע מ-GitHub Secrets) — כדי שאפשר יהיה להתקין עדכונים על גבי הגרסה הקודמת.
+    // אם אין מפתח, נבנית גרסה עם מפתח זמני.
+    def ks = file('cargo-field.keystore')
+    signingConfigs {
+        cargo {
+            if (ks.exists()) {
+                storeFile ks
+                storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'cargofield'
+                keyAlias 'cargo'
+                keyPassword System.getenv('KEYSTORE_PASSWORD') ?: 'cargofield'
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks.exists() ? signingConfigs.cargo : signingConfigs.debug
+        }
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

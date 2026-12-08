@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="setup"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/setup_short"
+        android:shortcutLongLabel="@string/setup_long">
+        <intent
+            android:action="com.cargo.field.SETUP"
+            android:targetPackage="com.cargo.field"
+            android:targetClass="com.cargo.field.MainActivity" />
+    </shortcut>
+</shortcuts>
