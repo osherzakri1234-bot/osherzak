@@ -537,6 +537,7 @@ function renderDash(){
     '</div>';
 
   html+=routeHtml(D);
+  html+=groupsHtml(D);
   if(D.series.length>1) html+='<div class="card" style="margin-top:12px"><h3 style="margin-top:0">פעילות לפי יום</h3><div style="position:relative;height:240px"><canvas id="ch1"></canvas></div></div>';
 
   html+='<div class="card" style="margin-top:12px"><h3 style="margin-top:0">לפי אזור</h3><table class="t"><tr><th>אזור</th><th>פעילויות</th><th>הזמנות</th><th>סכום (לפני מע"מ)</th></tr>'+
@@ -586,7 +587,32 @@ function renderDash(){
     '</div>';
   app(html);
   drawCharts();
+  drawGroupsChart();
   drawMap();
+}
+function groupsHtml(D){
+  var G=D.agentGroups;
+  if(!G) return '<h2>לקוחות לפי סוכן בפריוריטי (10 / 20)</h2><p class="muted">עוד לא נמשכו נתונים מפריוריטי. אחרי החיבור, לחצו למטה על "משוך מפריוריטי".</p>';
+  var html='<h2>לקוחות לפי סוכן בפריוריטי</h2><p class="muted small">לפי נתוני פריוריטי · עודכן '+esc(G.lastSync||'—')+(G.transfer?' · העברת לקוחות סוכן 20: '+esc(G.transfer):' · <b>חסר תאריך העברה של סוכן 20 בהגדרות</b>')+'</p>';
+  html+='<div class="grid2">'+G.groups.map(function(g){
+    return '<div class="card"><div class="row"><h3 class="grow" style="margin:0">'+esc(g.name)+'</h3><span class="badge">סוכן '+esc(g.code)+'</span></div>'+
+      '<div class="kpis" style="margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr))">'+
+        kpiBox('לקוחות פעילים בטווח',g.activeCustomers+' / '+g.customers,'')+kpiBox('הזמנות',g.orders,'')+
+        kpiBox('מכירות','₪'+g.sum.toLocaleString(),'')+kpiBox('מוצרים שונים ללקוח',g.skusPerCustomer,'')+
+      '</div></div>';
+  }).join('')+'</div>';
+  if(G.groups.some(function(g){return g.monthly.length>1;})) html+='<div class="card"><h3 style="margin-top:0">מכירות לפי חודש</h3><div style="position:relative;height:240px"><canvas id="ch2"></canvas></div></div>';
+  G.groups.filter(function(g){return g.perCustomer && g.perCustomer.length;}).forEach(function(g){
+    var up=g.perCustomer.filter(function(c){return c.change>5;}).length, down=g.perCustomer.filter(function(c){return c.change<-5;}).length;
+    var sb=g.perCustomer.reduce(function(s,c){return s+c.skusBefore;},0), sa=g.perCustomer.reduce(function(s,c){return s+c.skusAfter;},0);
+    html+='<div class="card"><h3 style="margin-top:0">'+esc(g.name)+' — לפני ואחרי ההעברה</h3>'+
+      '<p class="small"><b style="color:var(--ok)">'+up+' השתפרו</b> · <b style="color:var(--bad)">'+down+' ירדו</b> · '+(g.perCustomer.length-up-down)+' יציבים · מוצרים שונים: '+sb+' ← '+sa+'</p>'+
+      '<table class="t"><tr><th>לקוח</th><th>ממוצע חודשי לפני</th><th>אחרי</th><th>שינוי</th><th>מוצרים לפני ← אחרי</th></tr>'+
+      g.perCustomer.slice(0,40).map(function(c){ var col=c.change>5?'var(--ok)':c.change<-5?'var(--bad)':'inherit';
+        return '<tr><td>'+esc(c.name)+'<div class="muted small">הזמנה אחרונה: '+esc(c.lastOrder||'—')+'</div></td><td>₪'+c.before.toLocaleString()+'</td><td>₪'+c.after.toLocaleString()+'</td><td style="color:'+col+';font-weight:800">'+(c.change>0?'+':'')+c.change+'%</td><td>'+c.skusBefore+' ← '+c.skusAfter+'</td></tr>'; }).join('')+
+      '</table></div>';
+  });
+  return html;
 }
 function routeHtml(D){
   var html='';
@@ -642,6 +668,15 @@ function drawCharts(){
     options:{ responsive:true, maintainAspectRatio:false, interaction:{mode:'index',intersect:false}, plugins:{legend:{position:'bottom',rtl:true}},
       scales:{ y:{beginAtZero:true,ticks:{precision:0},grid:{color:'#eee'}}, y1:{beginAtZero:true,position:'left',grid:{display:false}} } }
   }));
+}
+function drawGroupsChart(){
+  var G=S.dash.agentGroups; if(!G || !window.Chart || !$('ch2')) return;
+  var months={}; G.groups.forEach(function(g){ g.monthly.forEach(function(m){ months[m.month]=1; }); });
+  var labels=Object.keys(months).sort().slice(-12);
+  var colors=['#1d1f22','#f5a300','#2f6fd6'];
+  S.charts.push(new Chart($('ch2'),{type:'line',data:{labels:labels.map(function(m){return m.slice(5)+'/'+m.slice(2,4);}),
+    datasets:G.groups.map(function(g,i){ var mm={}; g.monthly.forEach(function(m){mm[m.month]=m.sum;}); return {label:g.name+' ('+g.code+')',data:labels.map(function(l){return mm[l]||0;}),borderColor:colors[i%3],backgroundColor:colors[i%3],tension:.3}; })},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',rtl:true}},scales:{y:{beginAtZero:true}}}}));
 }
 function resend(id){ busy(true,'שולח לפריוריטי...'); call('resendOrder',{orderId:id}).then(function(r){ busy(false); toast(r.data.status==='נשלח'?'✅ נשלח':'⚠ '+(r.data.error||r.data.status),4000); showDashboard(); }).catch(fail); }
 function syncP(){ busy(true,'מושך מפריוריטי...'); call('syncPriority').then(function(r){ busy(false); toast('נמשכו '+r.data.customers+' לקוחות ו-'+r.data.products+' מוצרים'); return loadData(); }).catch(fail); }
@@ -715,6 +750,14 @@ var Demo = (function(){
     });
   })();
   function today(){ return fd(new Date()); }
+  function demoGroups(from,to){
+    var transfer=fd(new Date(Date.now()-120*864e5)); var mk=function(code,name,n,base,trend){
+      var monthly=[]; for(var i=11;i>=0;i--){ var d=new Date(); d.setMonth(d.getMonth()-i); var m=d.getFullYear()+'-'+pad(d.getMonth()+1); var after=i<4; monthly.push({month:m,sum:Math.round(base*(0.85+rnd()*0.3)*(after?trend:1))}); }
+      var per=[]; for(var j=0;j<n;j++){ var b=Math.round(1500+rnd()*6000), a=Math.round(b*(0.6+rnd()*0.9)); per.push({id:'X'+j,name:names[j%names.length]+(j>=names.length?' '+j:''),before:b,after:a,change:Math.round((a-b)/b*100),skusBefore:2+Math.floor(rnd()*6),skusAfter:2+Math.floor(rnd()*9),lastOrder:fd(new Date(Date.now()-Math.floor(rnd()*60)*864e5))}); }
+      per.sort(function(x,y){return x.change-y.change;});
+      return {code:code,name:name,customers:n,activeCustomers:Math.round(n*0.7),orders:Math.round(n*1.8),sum:Math.round(base*0.25),skusPerCustomer:Math.round((3+rnd()*3)*10)/10,monthly:monthly,perCustomer:code==='20'?per:[]}; };
+    return {transfer:transfer,lastSync:today()+' 02:00',groups:[mk('10','לקוחות בסיס',38,120000,1.05),mk('20','לקוחות שהועברו',14,45000,1.18)]};
+  }
   function latest(){ var last={}; visits.filter(function(v){return v['תוצאה']!=='בביקור';}).forEach(function(v){ var k=v['צק-אין']; if(!last[v['מזהה לקוח']]||k>=last[v['מזהה לקוח']]['צק-אין']) last[v['מזהה לקוח']]=v; }); return last; }
   function followUps(){ var l=latest(), t=today(); return Object.keys(l).map(function(k){return l[k];}).filter(function(v){return v['חזרה בתאריך']&&['התקבלה הזמנה','לא מעוניין','נסגר ללא הזמנה'].indexOf(v['סטטוס מכירה'])<0;}).map(function(v){ return {custId:v['מזהה לקוח'],cust:v['שם לקוח'],date:v['חזרה בתאריך'],task:v['משימת המשך']||'',status:v['סטטוס מכירה']||'',overdue:v['חזרה בתאריך']<t,today:v['חזרה בתאריך']===t}; }).sort(function(a,b){return a.date.localeCompare(b.date);}); }
   function pipeline(){ var l=latest(), counts={}, open=[]; LISTS.saleStatuses.forEach(function(x){counts[x]=0;}); Object.keys(l).forEach(function(k){ var v=l[k], st=v['סטטוס מכירה']; if(!st) return; counts[st]++; if(['פתוח','נשלחה הצעת מחיר','במשא ומתן'].indexOf(st)>-1) open.push({cust:v['שם לקוח'],status:st,date:v['תאריך'],task:v['משימת המשך'],followUp:v['חזרה בתאריך']}); }); open.sort(function(a,b){return b.date.localeCompare(a.date);}); return {counts:counts,open:open}; }
@@ -754,7 +797,7 @@ var Demo = (function(){
       neglected:neglected,planVsActual:pva,orders:ol,suspiciousMeters:300,priorityOn:true,
       byActivity:gs(vs,function(v){return v['סוג פעילות'];},function(){return 1;}),
       regions:LISTS.regions.map(function(r){ var cs=function(id){ return (customers.filter(function(c){return c['מזהה']===id;})[0]||{})['אזור']; }; var ro=os.filter(function(o){return o['אזור']===r;}); return {name:r,activities:vs.filter(function(v){return cs(v['מזהה לקוח'])===r;}).length,orders:ro.length,sum:ro.reduce(function(s,o){return s+o['סכום משוער'];},0)}; }),
-      pipeline:pipeline(), followUps:followUps(),
+      pipeline:pipeline(), followUps:followUps(), agentGroups:demoGroups(from,to),
       lastPing:(function(){ var p=pings.filter(function(x){return x.lat;}).pop(); if(!p) return null; var q=Object.assign({},p); var t=new Date(); q.minutesAgo=Math.max(0,(t.getHours()*60+t.getMinutes())-(+p['שעה'].slice(0,2)*60+ +p['שעה'].slice(3))+ (p['תאריך']===today()?0:1440*Math.round((parse(today())-parse(p['תאריך']))/864e5))); return q; })(),
       route:{date:to,pings:pings.filter(function(p){return p['תאריך']===to;}),visits:visits.filter(function(v){return v['תאריך']===to&&v.lat;}).map(function(v){return {name:v['שם לקוח'],time:v['צק-אין'].slice(11,16),result:v['תוצאה'],lat:v.lat,lng:v.lng};})}};
   }
