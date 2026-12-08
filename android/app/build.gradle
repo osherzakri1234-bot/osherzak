@@ -19,9 +19,9 @@ android {
         cargo {
             if (ks.exists()) {
                 storeFile ks
-                storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'cargofield'
+                storePassword System.getenv('KEYSTORE_PASSWORD')
                 keyAlias 'cargo'
-                keyPassword System.getenv('KEYSTORE_PASSWORD') ?: 'cargofield'
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
             }
         }
     }
