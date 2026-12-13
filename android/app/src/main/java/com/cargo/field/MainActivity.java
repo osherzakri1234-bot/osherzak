@@ -7,6 +7,12 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.graphics.drawable.AnimatedVectorDrawable;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -39,23 +45,70 @@ public class MainActivity extends Activity {
     private static final String K_LAST_OPEN_PING = "lastOpenPing";
 
     private WebView web;
+    private View splash;
+    private boolean pageDone, minDone;
+    private final Handler ui = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(Color.parseColor("#1d1f22"));
+        getWindow().setStatusBarColor(Color.parseColor("#952f33"));
 
+        FrameLayout root = new FrameLayout(this);
         web = new WebView(this);
-        setContentView(web);
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        splash = buildSplash();
+        root.addView(splash, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
         setupWebView();
+        ui.postDelayed(() -> { minDone = true; maybeHideSplash(); }, 1900);
+        ui.postDelayed(() -> { pageDone = true; minDone = true; maybeHideSplash(); }, 7000); // גיבוי: לא נתקעים במסך הפתיחה
 
         SharedPreferences p = Tracker.prefs(this);
         if (p.getString(Tracker.K_PIN, "").isEmpty() || ACTION_SETUP.equals(getIntent().getAction())) {
+            pageDone = true;
             showSetup();
         } else {
             web.loadUrl(Tracker.WEB_URL);
             startPermissionFlow();
         }
+    }
+
+    // ===================== מסך פתיחה עם אנימציית הלוגו =====================
+
+    private View buildSplash() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER);
+        box.setBackgroundColor(Color.WHITE);
+        box.setClickable(true); // שלא ילחצו דרכו על האתר
+        ImageView logo = new ImageView(this);
+        AnimatedVectorDrawable d = (AnimatedVectorDrawable) getDrawable(R.drawable.logo_anim);
+        logo.setImageDrawable(d);
+        logo.setAdjustViewBounds(true);
+        int w = (int) (getResources().getDisplayMetrics().widthPixels * 0.68f);
+        box.addView(logo, new LinearLayout.LayoutParams(w, -2));
+        TextView sub = new TextView(this);
+        sub.setText("מערכת שטח");
+        sub.setTextColor(Color.parseColor("#6d6d6d"));
+        sub.setTextSize(15);
+        sub.setGravity(Gravity.CENTER);
+        sub.setAlpha(0f);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.topMargin = (int) (18 * getResources().getDisplayMetrics().density);
+        box.addView(sub, lp);
+        if (d != null) d.start();
+        sub.animate().alpha(1f).setStartDelay(1250).setDuration(400).start();
+        return box;
+    }
+
+    private void maybeHideSplash() {
+        if (splash == null || !pageDone || !minDone) return;
+        final View v = splash;
+        splash = null;
+        v.animate().alpha(0f).setDuration(320).withEndAction(() -> {
+            if (v.getParent() instanceof FrameLayout) ((FrameLayout) v.getParent()).removeView(v);
+        }).start();
     }
 
     // ===================== WebView =====================
@@ -68,10 +121,17 @@ public class MainActivity extends Activity {
         s.setGeolocationEnabled(true);
         s.setSupportMultipleWindows(false);
         s.setMediaPlaybackRequiresUserGesture(true);
+        s.setUserAgentString(s.getUserAgentString() + " CargoFieldApp");
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
 
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                pageDone = true;
+                maybeHideSplash();
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();

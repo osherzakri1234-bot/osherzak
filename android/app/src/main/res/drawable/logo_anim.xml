@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/logo_vec">
+    <target android:name="g_ctop" android:animation="@animator/splash_g_ctop"/>
+    <target android:name="p_ctop" android:animation="@animator/splash_p_ctop"/>
+    <target android:name="g_cbot" android:animation="@animator/splash_g_cbot"/>
+    <target android:name="p_cbot" android:animation="@animator/splash_p_cbot"/>
+    <target android:name="g_a" android:animation="@animator/splash_g_a"/>
+    <target android:name="p_a" android:animation="@animator/splash_p_a"/>
+    <target android:name="g_r" android:animation="@animator/splash_g_r"/>
+    <target android:name="p_r" android:animation="@animator/splash_p_r"/>
+    <target android:name="g_g" android:animation="@animator/splash_g_g"/>
+    <target android:name="p_g" android:animation="@animator/splash_p_g"/>
+    <target android:name="g_o" android:animation="@animator/splash_g_o"/>
+    <target android:name="p_o" android:animation="@animator/splash_p_o"/>
+    <target android:name="g_tag" android:animation="@animator/splash_g_tag"/>
+    <target android:name="p_tag" android:animation="@animator/splash_p_tag"/>
+    <target android:name="p_copy" android:animation="@animator/splash_p_copy"/>
+    <target android:name="g_line" android:animation="@animator/splash_line"/>
+</animated-vector>
