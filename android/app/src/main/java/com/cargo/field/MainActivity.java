@@ -61,7 +61,7 @@ public class MainActivity extends Activity {
         root.addView(splash, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
         setupWebView();
-        ui.postDelayed(() -> { minDone = true; maybeHideSplash(); }, 1900);
+        ui.postDelayed(() -> { minDone = true; maybeHideSplash(); }, 3100);
         ui.postDelayed(() -> { pageDone = true; minDone = true; maybeHideSplash(); }, 7000); // גיבוי: לא נתקעים במסך הפתיחה
 
         SharedPreferences p = Tracker.prefs(this);
@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
         box.setBackgroundColor(Color.WHITE);
         box.setClickable(true); // שלא ילחצו דרכו על האתר
         ImageView logo = new ImageView(this);
-        AnimatedVectorDrawable d = (AnimatedVectorDrawable) getDrawable(R.drawable.logo_anim);
+        AnimatedVectorDrawable d = (AnimatedVectorDrawable) getDrawable(R.drawable.logo_c3);
         logo.setImageDrawable(d);
         logo.setAdjustViewBounds(true);
         int w = (int) (getResources().getDisplayMetrics().widthPixels * 0.68f);
@@ -98,7 +98,7 @@ public class MainActivity extends Activity {
         lp.topMargin = (int) (18 * getResources().getDisplayMetrics().density);
         box.addView(sub, lp);
         if (d != null) d.start();
-        sub.animate().alpha(1f).setStartDelay(1250).setDuration(400).start();
+        sub.animate().alpha(1f).setStartDelay(2700).setDuration(400).start();
         return box;
     }
 
