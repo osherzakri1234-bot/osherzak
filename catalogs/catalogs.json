@@ -1,0 +1,61 @@
+{
+ "updated": "2026-12-14",
+ "items": [
+  {
+   "key": "all",
+   "title": "קטלוג כל הפריטים",
+   "file": "catalogs/all.pdf",
+   "cover": "catalogs/all.jpg",
+   "pages": 117,
+   "mb": 31.1
+  },
+  {
+   "key": "dagmach",
+   "title": "קטלוג דגמ\"חים",
+   "file": "catalogs/dagmach.pdf",
+   "cover": "catalogs/dagmach.jpg",
+   "pages": 18,
+   "mb": 4.2
+  },
+  {
+   "key": "winter",
+   "title": "קטלוג חורף",
+   "file": "catalogs/winter.pdf",
+   "cover": "catalogs/winter.jpg",
+   "pages": 51,
+   "mb": 10.9
+  },
+  {
+   "key": "tactical",
+   "title": "קטלוג טקטי",
+   "file": "catalogs/tactical.pdf",
+   "cover": "catalogs/tactical.jpg",
+   "pages": 50,
+   "mb": 9.7
+  },
+  {
+   "key": "safety",
+   "title": "קטלוג בטיחות וזוהרים",
+   "file": "catalogs/safety.pdf",
+   "cover": "catalogs/safety.jpg",
+   "pages": 17,
+   "mb": 4.5
+  },
+  {
+   "key": "shoes",
+   "title": "קטלוג נעליים",
+   "file": "catalogs/shoes.pdf",
+   "cover": "catalogs/shoes.jpg",
+   "pages": 13,
+   "mb": 3.2
+  },
+  {
+   "key": "bermuda",
+   "title": "קטלוג ברמודות",
+   "file": "catalogs/bermuda.pdf",
+   "cover": "catalogs/bermuda.jpg",
+   "pages": 7,
+   "mb": 1.7
+  }
+ ]
+}
