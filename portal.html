@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#952f33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CARGO הזמנות">
+<title>CARGO · פורטל הזמנות</title>
+<style>
+:root{
+  --brand:#952f33; --brand2:#7c2529; --brand-soft:#f8eded; --ink:#1f2023; --ink2:#3a3b3f; --gray:#6d6d6d;
+  --bg:#f6f5f3; --card:#fff; --line:#e6e4e1; --ok:#1f9d55; --bad:#d64545; --warn:#b86e00; --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Assistant","Rubik",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;overflow-x:hidden}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+img{display:block;max-width:100%}
+.hide{display:none!important}
+/* top */
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.top .in{max-width:1100px;margin:auto;display:flex;align-items:center;gap:12px}
+.top .logo svg{height:28px;width:auto}
+.top .who{flex:1;min-width:0;font-size:13px;color:var(--gray);line-height:1.25}
+.top .who b{display:block;color:var(--ink);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.iconbtn svg{width:20px;height:20px}
+.search{max-width:1100px;margin:10px auto 0;position:relative}
+.search input{width:100%;padding:12px 44px 12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);font-size:16px}
+.search input:focus{outline:none;border-color:var(--brand);background:#fff}
+.search svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--gray)}
+.testbar{background:#fff4d6;color:#7a4a00;text-align:center;font-size:13px;font-weight:700;padding:6px}
+/* layout */
+.wrap{max-width:1100px;margin:auto;padding:14px 14px 150px}
+h1{font-size:24px;margin:6px 0 4px;letter-spacing:-.2px}
+h2{font-size:19px;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+h2 .more{margin-right:auto;font-size:14px;font-weight:700;color:var(--brand);background:none;border:0;padding:4px}
+.muted{color:var(--gray)} .small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.btn{border:0;border-radius:14px;padding:14px 18px;font-weight:800;font-size:16px;background:var(--brand);color:#fff;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{background:var(--brand2)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{width:auto;padding:9px 14px;font-size:14px;border-radius:11px}
+.btn:disabled{opacity:.5}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.b-sale{background:var(--brand);color:#fff}.b-new{background:#e3eefc;color:#1d4fa3}.b-ok{background:#dff3e7;color:#146c3b}.b-wait{background:#fff1d6;color:#8a5600}.b-gray{background:#efeeec;color:var(--ink2)}
+/* hero */
+.hero{background:linear-gradient(135deg,var(--brand),#5f1c1f);color:#fff;border-radius:20px;padding:20px;position:relative;overflow:hidden}
+.hero h1{color:#fff;font-size:22px;margin:0 0 6px}
+.hero p{margin:0 0 16px;opacity:.9;font-size:15px}
+.hero .btn{background:#fff;color:var(--brand);width:auto;padding:13px 20px}
+.hero .ring{position:absolute;left:-40px;bottom:-60px;width:180px;height:180px;border:26px solid rgba(255,255,255,.08);border-radius:50%}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.quick button{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:right;display:flex;flex-direction:column;gap:4px;color:var(--ink)}
+.quick b{font-size:16px} .quick span{font-size:13px;color:var(--gray)}
+/* rows of cards */
+.hscroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;margin:0 -14px;padding-inline:14px}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll .pcard{flex:0 0 160px;scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;position:relative}
+.pcard:active{transform:scale(.985)}
+.pimg{aspect-ratio:1/1;background:#f1efec center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#b9b4ad;font-weight:900;font-size:30px;letter-spacing:1px}
+.pcard .pb{padding:10px 11px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+.pcard .pn{font-weight:800;font-size:14.5px;line-height:1.3}
+.pcard .pm{font-size:12.5px;color:var(--gray)}
+.pcard .tags{position:absolute;top:8px;right:8px;display:flex;gap:4px;flex-wrap:wrap}
+.pcard .incart{position:absolute;top:8px;left:8px;background:var(--ok);color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:3px 9px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cat{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:#e9e6e2 center/cover;border:0;padding:0;text-align:right}
+.cat span{position:absolute;inset:auto 0 0 0;padding:28px 12px 10px;color:#fff;font-weight:800;font-size:16px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:0 -14px 12px;padding-inline:14px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font-weight:700;font-size:14px;color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* my items list */
+.mrow{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px}
+.mrow .pimg{width:72px;height:72px;flex:none;border-radius:12px;font-size:20px;aspect-ratio:auto}
+.mrow .g{flex:1;min-width:0}
+.mrow .g b{display:block;font-size:15px}
+/* sheet */
+.overlay{position:fixed;inset:0;background:rgba(20,15,15,.5);z-index:60;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:0 0 calc(16px + env(safe-area-inset-bottom));animation:up .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:#ddd;margin:10px auto}
+.sheet .simg{height:220px;background:#f1efec center/contain no-repeat}
+.sheet .sb{padding:14px 16px}
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:9px;margin-top:12px}
+.sz{border:1.5px solid var(--line);border-radius:14px;padding:8px;text-align:center}
+.sz.has{border-color:var(--brand);background:var(--brand-soft)}
+.sz .l{font-weight:900;font-size:16px}
+.sz .h{font-size:11px;color:var(--gray);min-height:14px}
+.step{display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:4px}
+.step button{width:32px;height:32px;border-radius:10px;border:0;background:#efeeec;font-weight:900;font-size:18px;color:var(--ink)}
+.step input{width:40px;border:0;background:transparent;text-align:center;font-weight:900;font-size:17px;padding:0}
+.step input:focus{outline:2px solid var(--brand);border-radius:6px}
+/* cart */
+.cline{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.cline:first-child{border-top:0}
+label{display:block;font-size:13px;font-weight:700;color:var(--gray);margin:14px 0 5px}
+input[type=text],input[type=password],input[type=email],textarea{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:13px;background:#fff;font-size:16px;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(149,47,51,.12)}
+/* bottom */
+.cartbar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;max-width:620px;margin:auto}
+.cartbar button{box-shadow:0 10px 30px rgba(149,47,51,.35);justify-content:space-between;padding:15px 18px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:41;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.nav .in{display:flex;width:100%;max-width:620px}
+.nav button{flex:1;background:none;border:0;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--gray);position:relative}
+.nav button svg{width:24px;height:24px}
+.nav button.on{color:var(--brand)}
+.nav .dot{position:absolute;top:2px;left:calc(50% - 22px);background:var(--brand);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;padding:0 5px;display:flex;align-items:center;justify-content:center}
+/* login */
+.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 80% 0%,#fbeeee 0,transparent 55%),var(--bg)}
+.login .box{width:100%;max-width:380px}
+.login svg.lg{width:250px;max-width:80%;height:auto;display:block;margin:0 auto 6px}
+.login .sub{text-align:center;color:var(--gray);font-weight:700;margin:0 0 26px}
+.toast{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;z-index:99;font-weight:700;max-width:92%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.busy{position:fixed;inset:0;background:rgba(246,245,243,.7);z-index:98;display:flex;align-items:center;justify-content:center}
+.spin{width:38px;height:38px;border:4px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:36px 16px;color:var(--gray)}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.order{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.order .ol{font-size:14px;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.done{text-align:center;padding:40px 10px}
+.done .ok{width:84px;height:84px;border-radius:50%;background:#dff3e7;color:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+@media(min-width:900px){ .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))} .hero{padding:28px} .hero h1{font-size:28px} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var API_URL='AKfycbwZ9l6HO2tS09J0deBnVFnOOiSeSgkqWGvDvtw6BHiKAHNDBxR1DGX3osmSaADl2tU3Tg';
+var IS_DEMO=/[?&]demo=1/.test(location.search)||/claude|claudeusercontent|^file:/.test(location.href);
+var LOGO='<svg viewBox="0 0 414 92" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CARGO"><path fill="#952f33" fill-rule="evenodd" d="M72.8,20.1 L71.2,15.8 L68.7,12.4 L65.1,9.4 L60.0,6.7 L54.4,4.9 L52.9,4.8 L39.0,4.5 L27.2,5.0 L25.4,5.6 L22.6,6.1 L18.4,7.8 L15.5,9.6 L11.5,12.8 L8.3,16.6 L6.1,21.2 L5.0,24.8 L4.2,28.4 L3.9,31.5 L4.3,32.2 L4.8,32.2 L5.2,31.9 L8.0,28.0 L9.7,26.1 L12.4,23.7 L15.0,22.0 L18.8,20.3 L26.8,18.2 L32.9,17.9 L35.5,17.5 L42.5,17.4 L45.8,17.5 L49.4,18.0 L52.1,19.3 L54.0,20.9 L54.6,21.8 L56.7,25.6 L58.3,27.5 L59.5,28.5 L60.6,28.9 L62.1,29.2 L66.6,29.5 L69.1,29.2 L70.5,28.9 L71.6,28.1 L72.3,27.2 L72.8,26.4 L73.0,25.1 L73.0,22.1Z M6.8,49.0 L6.7,53.9 L7.0,54.9 L8.4,57.5 L12.0,61.9 L15.8,64.6 L20.4,67.0 L26.5,68.8 L32.6,69.2 L34.9,69.7 L38.2,69.9 L48.5,69.9 L55.0,69.1 L57.5,68.5 L62.1,66.6 L64.9,65.2 L68.2,62.9 L70.6,60.5 L72.7,57.4 L73.8,53.2 L74.0,51.4 L73.8,48.1 L72.8,46.2 L72.1,45.5 L71.4,45.0 L70.4,44.7 L65.1,44.3 L61.6,44.9 L60.1,45.7 L58.4,47.5 L55.8,51.8 L55.0,52.8 L53.1,54.7 L51.4,55.7 L48.9,56.4 L45.9,56.6 L42.8,56.4 L35.2,56.5 L29.9,55.6 L26.4,54.1 L24.5,52.3 L23.8,51.4 L22.1,47.6 L21.1,42.4 L20.9,38.2 L20.3,37.4 L19.5,37.1 L17.2,37.8 L15.0,38.8 L12.8,40.1 L11.3,41.3 L8.9,44.1 L7.6,46.6Z M147.4,6.7 L146.1,5.8 L144.1,5.4 L123.1,5.4 L120.8,5.6 L112.8,5.8 L107.6,6.9 L105.5,7.7 L103.6,8.2 L98.9,10.6 L95.9,13.0 L93.4,16.0 L92.2,18.0 L90.6,23.0 L89.9,24.6 L89.6,26.5 L88.8,28.8 L87.6,34.0 L86.9,35.9 L85.8,41.2 L85.0,43.1 L84.8,44.9 L84.0,47.0 L83.7,48.9 L83.0,50.8 L81.7,56.6 L81.0,58.5 L80.7,60.6 L79.1,65.5 L79.1,67.6 L79.3,68.4 L79.9,69.2 L80.8,69.8 L81.6,70.1 L90.6,70.1 L93.0,69.9 L94.5,69.3 L96.0,67.9 L97.0,65.9 L97.9,63.1 L98.2,60.8 L99.4,56.2 L100.4,55.2 L101.5,54.9 L130.1,54.9 L131.0,55.5 L131.3,56.6 L131.4,62.8 L131.1,65.6 L131.9,68.0 L132.8,69.1 L134.0,69.8 L135.4,70.1 L144.8,70.0 L146.0,69.7 L147.5,68.8 L148.3,67.4 L148.9,64.8 L148.9,14.2 L148.7,8.8 L148.3,7.9Z M131.1,19.3 L131.5,20.1 L131.4,39.0 L131.2,40.1 L130.5,41.0 L129.9,41.4 L129.0,41.5 L107.1,41.5 L105.1,41.1 L104.3,40.6 L104.0,39.9 L104.2,38.2 L106.2,30.9 L106.9,29.1 L107.2,27.4 L108.8,24.1 L111.6,21.2 L114.8,19.3 L117.9,18.8 L129.8,18.9 L130.6,19.0Z M160.7,6.8 L159.7,8.0 L159.3,8.8 L159.0,12.2 L159.1,64.8 L159.7,67.5 L160.5,68.8 L161.9,69.7 L163.1,70.0 L172.6,70.0 L174.0,69.7 L175.1,69.0 L176.3,67.5 L177.0,65.5 L176.8,62.2 L176.8,50.4 L177.1,47.6 L177.5,47.2 L178.2,46.9 L186.5,46.9 L190.2,47.2 L193.0,48.3 L193.8,48.9 L198.4,54.0 L203.4,62.0 L206.4,66.2 L208.2,68.2 L209.8,69.3 L211.2,69.9 L213.5,70.1 L224.5,70.0 L225.1,69.9 L225.6,69.6 L226.0,68.8 L226.0,66.9 L225.9,66.0 L225.4,65.0 L219.5,55.5 L215.3,49.1 L212.7,46.0 L209.6,43.3 L209.3,42.8 L209.6,42.3 L211.0,41.9 L215.6,39.9 L218.1,38.5 L220.8,36.0 L222.6,33.4 L223.1,32.2 L224.1,27.6 L223.8,21.5 L222.9,18.1 L222.0,16.1 L220.8,14.4 L217.9,11.3 L213.8,8.3 L210.6,6.9 L206.6,5.8 L200.6,5.4 L171.0,5.4 L162.8,5.7 L161.8,5.9Z M176.9,20.2 L177.5,19.2 L178.8,18.8 L195.8,18.9 L198.4,19.0 L200.4,19.5 L203.5,20.5 L204.6,21.3 L205.5,22.2 L206.4,23.8 L206.8,24.8 L206.9,25.6 L206.6,27.9 L205.8,29.4 L203.8,31.5 L200.8,32.7 L196.4,33.3 L193.5,33.5 L178.4,33.4 L177.3,32.7 L176.9,31.6Z M238.4,12.7 L234.3,17.5 L231.8,22.9 L229.9,31.2 L229.8,39.4 L230.0,44.5 L230.9,49.4 L231.6,51.4 L232.0,53.0 L234.5,58.2 L237.2,61.9 L238.6,63.3 L242.1,65.9 L244.2,67.2 L248.9,69.0 L251.1,69.2 L253.8,70.0 L256.8,70.0 L259.2,70.4 L272.9,70.2 L275.0,70.0 L278.1,70.0 L281.0,69.2 L283.2,68.9 L288.8,66.7 L293.1,63.6 L294.3,62.5 L296.4,59.8 L298.8,55.4 L300.1,50.9 L300.8,39.5 L300.5,38.2 L299.8,36.8 L298.1,35.2 L296.8,34.9 L273.2,34.8 L272.1,35.1 L271.1,35.6 L269.8,37.1 L269.2,39.0 L269.0,41.4 L269.3,43.8 L269.6,44.9 L270.2,45.7 L271.5,46.7 L272.9,47.1 L282.2,47.2 L282.8,47.6 L283.1,48.1 L283.0,49.8 L282.6,51.2 L281.6,53.2 L279.0,55.6 L275.8,56.8 L267.6,57.5 L262.1,57.5 L255.8,56.7 L253.0,55.5 L250.4,53.5 L249.5,52.0 L248.6,50.0 L247.2,44.9 L247.0,42.4 L247.0,35.9 L247.2,31.1 L247.9,29.2 L248.2,27.1 L249.2,24.5 L249.9,23.4 L251.0,22.0 L253.0,20.6 L255.8,19.3 L259.0,18.4 L263.1,18.1 L274.1,18.2 L276.1,18.9 L278.5,19.3 L280.9,20.7 L281.6,21.4 L284.3,25.2 L286.0,26.3 L287.9,26.9 L289.8,27.1 L294.6,27.1 L296.0,26.6 L297.5,25.7 L298.8,23.5 L299.0,22.6 L299.0,19.6 L297.8,16.2 L294.6,12.3 L293.2,11.2 L290.0,9.1 L284.6,6.9 L281.4,5.9 L274.9,5.1 L262.6,5.1 L254.2,5.8 L251.0,6.6 L248.9,7.0 L242.6,9.5Z M314.9,12.3 L310.7,17.0 L308.0,22.6 L307.2,25.1 L305.9,31.2 L305.9,43.6 L306.1,45.9 L308.0,53.2 L309.7,56.8 L311.3,59.4 L315.0,63.6 L319.9,66.9 L324.4,68.8 L326.1,69.2 L328.1,69.9 L333.1,71.0 L336.6,71.0 L339.5,71.4 L345.0,71.3 L347.2,71.0 L349.6,71.1 L352.8,70.8 L354.5,70.1 L356.2,69.8 L359.6,68.8 L362.9,67.5 L365.5,66.0 L368.6,63.9 L372.3,59.9 L374.0,57.2 L375.7,53.6 L376.9,49.9 L377.1,48.2 L377.9,45.5 L378.0,31.2 L376.8,25.2 L375.8,22.4 L372.9,16.5 L369.0,12.1 L364.8,9.2 L362.8,8.1 L361.1,7.6 L359.1,6.6 L353.5,5.0 L350.6,4.8 L338.5,4.6 L331.0,4.9 L329.1,5.5 L326.6,6.0 L324.1,6.9 L319.4,9.1Z M333.0,18.3 L337.1,17.0 L345.8,17.0 L347.0,17.2 L349.1,18.0 L350.9,18.3 L353.3,19.5 L355.8,21.9 L358.4,25.4 L359.5,28.4 L360.0,30.9 L360.8,33.1 L360.9,40.9 L360.7,42.4 L360.0,45.2 L359.7,47.2 L358.2,50.5 L356.3,53.6 L353.9,56.0 L353.0,56.6 L350.6,57.7 L348.6,58.0 L346.4,58.7 L340.5,58.9 L336.9,58.6 L335.2,58.0 L333.2,57.7 L330.0,56.1 L327.4,53.2 L325.5,50.1 L324.1,47.2 L323.9,45.4 L323.1,41.9 L323.0,38.1 L323.3,31.9 L325.3,26.2 L326.8,23.2 L328.0,21.9 L330.2,19.8Z"/><path fill="#6d6d6d" fill-rule="evenodd" d="M394.2,7.0 L391.4,8.2 L389.4,9.7 L388.0,11.1 L386.3,13.9 L386.0,14.9 L385.4,18.5 L386.0,23.0 L387.3,25.6 L388.4,27.2 L390.1,28.8 L392.2,30.0 L394.8,31.0 L399.9,31.0 L401.1,30.8 L403.2,30.0 L405.5,28.3 L406.5,27.4 L408.7,24.8 L410.0,21.1 L409.9,16.2 L408.7,13.2 L407.7,11.6 L405.7,9.5 L404.0,8.2 L400.9,6.9 L396.4,6.8Z M398.0,9.0 L401.4,10.1 L403.6,11.5 L404.6,12.4 L406.8,15.6 L407.0,19.6 L406.7,22.1 L404.8,25.2 L404.1,26.1 L401.5,27.7 L397.1,28.4 L393.9,27.7 L392.1,26.6 L391.1,25.8 L389.1,23.1 L388.1,20.6 L388.0,18.8 L388.3,16.8 L389.1,14.6 L391.2,12.0 L394.0,10.1 L397.1,9.1Z M396.2,12.2 L393.8,13.4 L392.9,14.4 L392.3,15.4 L391.6,18.4 L392.0,21.6 L393.3,23.5 L395.2,24.8 L398.0,25.1 L400.4,24.9 L401.6,24.1 L403.2,22.6 L403.6,21.8 L403.5,21.0 L402.9,20.6 L402.0,20.5 L401.2,20.7 L399.6,21.9 L398.4,22.4 L397.6,22.4 L396.2,22.0 L395.3,21.2 L394.6,19.9 L394.4,18.5 L394.7,17.1 L395.8,15.8 L397.4,15.0 L398.9,15.2 L401.1,16.8 L401.9,17.1 L403.2,16.9 L403.5,16.6 L403.5,16.0 L401.9,13.6 L401.0,12.9 L398.6,12.1Z"/></svg>';
+var LOGO_FULL='<svg viewBox="0 0 414 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CARGO"><path fill="#952f33" fill-rule="evenodd" d="M72.8,20.1 L71.2,15.8 L68.7,12.4 L65.1,9.4 L60.0,6.7 L54.4,4.9 L52.9,4.8 L39.0,4.5 L27.2,5.0 L25.4,5.6 L22.6,6.1 L18.4,7.8 L15.5,9.6 L11.5,12.8 L8.3,16.6 L6.1,21.2 L5.0,24.8 L4.2,28.4 L3.9,31.5 L4.3,32.2 L4.8,32.2 L5.2,31.9 L8.0,28.0 L9.7,26.1 L12.4,23.7 L15.0,22.0 L18.8,20.3 L26.8,18.2 L32.9,17.9 L35.5,17.5 L42.5,17.4 L45.8,17.5 L49.4,18.0 L52.1,19.3 L54.0,20.9 L54.6,21.8 L56.7,25.6 L58.3,27.5 L59.5,28.5 L60.6,28.9 L62.1,29.2 L66.6,29.5 L69.1,29.2 L70.5,28.9 L71.6,28.1 L72.3,27.2 L72.8,26.4 L73.0,25.1 L73.0,22.1Z M6.8,49.0 L6.7,53.9 L7.0,54.9 L8.4,57.5 L12.0,61.9 L15.8,64.6 L20.4,67.0 L26.5,68.8 L32.6,69.2 L34.9,69.7 L38.2,69.9 L48.5,69.9 L55.0,69.1 L57.5,68.5 L62.1,66.6 L64.9,65.2 L68.2,62.9 L70.6,60.5 L72.7,57.4 L73.8,53.2 L74.0,51.4 L73.8,48.1 L72.8,46.2 L72.1,45.5 L71.4,45.0 L70.4,44.7 L65.1,44.3 L61.6,44.9 L60.1,45.7 L58.4,47.5 L55.8,51.8 L55.0,52.8 L53.1,54.7 L51.4,55.7 L48.9,56.4 L45.9,56.6 L42.8,56.4 L35.2,56.5 L29.9,55.6 L26.4,54.1 L24.5,52.3 L23.8,51.4 L22.1,47.6 L21.1,42.4 L20.9,38.2 L20.3,37.4 L19.5,37.1 L17.2,37.8 L15.0,38.8 L12.8,40.1 L11.3,41.3 L8.9,44.1 L7.6,46.6Z M147.4,6.7 L146.1,5.8 L144.1,5.4 L123.1,5.4 L120.8,5.6 L112.8,5.8 L107.6,6.9 L105.5,7.7 L103.6,8.2 L98.9,10.6 L95.9,13.0 L93.4,16.0 L92.2,18.0 L90.6,23.0 L89.9,24.6 L89.6,26.5 L88.8,28.8 L87.6,34.0 L86.9,35.9 L85.8,41.2 L85.0,43.1 L84.8,44.9 L84.0,47.0 L83.7,48.9 L83.0,50.8 L81.7,56.6 L81.0,58.5 L80.7,60.6 L79.1,65.5 L79.1,67.6 L79.3,68.4 L79.9,69.2 L80.8,69.8 L81.6,70.1 L90.6,70.1 L93.0,69.9 L94.5,69.3 L96.0,67.9 L97.0,65.9 L97.9,63.1 L98.2,60.8 L99.4,56.2 L100.4,55.2 L101.5,54.9 L130.1,54.9 L131.0,55.5 L131.3,56.6 L131.4,62.8 L131.1,65.6 L131.9,68.0 L132.8,69.1 L134.0,69.8 L135.4,70.1 L144.8,70.0 L146.0,69.7 L147.5,68.8 L148.3,67.4 L148.9,64.8 L148.9,14.2 L148.7,8.8 L148.3,7.9Z M131.1,19.3 L131.5,20.1 L131.4,39.0 L131.2,40.1 L130.5,41.0 L129.9,41.4 L129.0,41.5 L107.1,41.5 L105.1,41.1 L104.3,40.6 L104.0,39.9 L104.2,38.2 L106.2,30.9 L106.9,29.1 L107.2,27.4 L108.8,24.1 L111.6,21.2 L114.8,19.3 L117.9,18.8 L129.8,18.9 L130.6,19.0Z M160.7,6.8 L159.7,8.0 L159.3,8.8 L159.0,12.2 L159.1,64.8 L159.7,67.5 L160.5,68.8 L161.9,69.7 L163.1,70.0 L172.6,70.0 L174.0,69.7 L175.1,69.0 L176.3,67.5 L177.0,65.5 L176.8,62.2 L176.8,50.4 L177.1,47.6 L177.5,47.2 L178.2,46.9 L186.5,46.9 L190.2,47.2 L193.0,48.3 L193.8,48.9 L198.4,54.0 L203.4,62.0 L206.4,66.2 L208.2,68.2 L209.8,69.3 L211.2,69.9 L213.5,70.1 L224.5,70.0 L225.1,69.9 L225.6,69.6 L226.0,68.8 L226.0,66.9 L225.9,66.0 L225.4,65.0 L219.5,55.5 L215.3,49.1 L212.7,46.0 L209.6,43.3 L209.3,42.8 L209.6,42.3 L211.0,41.9 L215.6,39.9 L218.1,38.5 L220.8,36.0 L222.6,33.4 L223.1,32.2 L224.1,27.6 L223.8,21.5 L222.9,18.1 L222.0,16.1 L220.8,14.4 L217.9,11.3 L213.8,8.3 L210.6,6.9 L206.6,5.8 L200.6,5.4 L171.0,5.4 L162.8,5.7 L161.8,5.9Z M176.9,20.2 L177.5,19.2 L178.8,18.8 L195.8,18.9 L198.4,19.0 L200.4,19.5 L203.5,20.5 L204.6,21.3 L205.5,22.2 L206.4,23.8 L206.8,24.8 L206.9,25.6 L206.6,27.9 L205.8,29.4 L203.8,31.5 L200.8,32.7 L196.4,33.3 L193.5,33.5 L178.4,33.4 L177.3,32.7 L176.9,31.6Z M238.4,12.7 L234.3,17.5 L231.8,22.9 L229.9,31.2 L229.8,39.4 L230.0,44.5 L230.9,49.4 L231.6,51.4 L232.0,53.0 L234.5,58.2 L237.2,61.9 L238.6,63.3 L242.1,65.9 L244.2,67.2 L248.9,69.0 L251.1,69.2 L253.8,70.0 L256.8,70.0 L259.2,70.4 L272.9,70.2 L275.0,70.0 L278.1,70.0 L281.0,69.2 L283.2,68.9 L288.8,66.7 L293.1,63.6 L294.3,62.5 L296.4,59.8 L298.8,55.4 L300.1,50.9 L300.8,39.5 L300.5,38.2 L299.8,36.8 L298.1,35.2 L296.8,34.9 L273.2,34.8 L272.1,35.1 L271.1,35.6 L269.8,37.1 L269.2,39.0 L269.0,41.4 L269.3,43.8 L269.6,44.9 L270.2,45.7 L271.5,46.7 L272.9,47.1 L282.2,47.2 L282.8,47.6 L283.1,48.1 L283.0,49.8 L282.6,51.2 L281.6,53.2 L279.0,55.6 L275.8,56.8 L267.6,57.5 L262.1,57.5 L255.8,56.7 L253.0,55.5 L250.4,53.5 L249.5,52.0 L248.6,50.0 L247.2,44.9 L247.0,42.4 L247.0,35.9 L247.2,31.1 L247.9,29.2 L248.2,27.1 L249.2,24.5 L249.9,23.4 L251.0,22.0 L253.0,20.6 L255.8,19.3 L259.0,18.4 L263.1,18.1 L274.1,18.2 L276.1,18.9 L278.5,19.3 L280.9,20.7 L281.6,21.4 L284.3,25.2 L286.0,26.3 L287.9,26.9 L289.8,27.1 L294.6,27.1 L296.0,26.6 L297.5,25.7 L298.8,23.5 L299.0,22.6 L299.0,19.6 L297.8,16.2 L294.6,12.3 L293.2,11.2 L290.0,9.1 L284.6,6.9 L281.4,5.9 L274.9,5.1 L262.6,5.1 L254.2,5.8 L251.0,6.6 L248.9,7.0 L242.6,9.5Z M314.9,12.3 L310.7,17.0 L308.0,22.6 L307.2,25.1 L305.9,31.2 L305.9,43.6 L306.1,45.9 L308.0,53.2 L309.7,56.8 L311.3,59.4 L315.0,63.6 L319.9,66.9 L324.4,68.8 L326.1,69.2 L328.1,69.9 L333.1,71.0 L336.6,71.0 L339.5,71.4 L345.0,71.3 L347.2,71.0 L349.6,71.1 L352.8,70.8 L354.5,70.1 L356.2,69.8 L359.6,68.8 L362.9,67.5 L365.5,66.0 L368.6,63.9 L372.3,59.9 L374.0,57.2 L375.7,53.6 L376.9,49.9 L377.1,48.2 L377.9,45.5 L378.0,31.2 L376.8,25.2 L375.8,22.4 L372.9,16.5 L369.0,12.1 L364.8,9.2 L362.8,8.1 L361.1,7.6 L359.1,6.6 L353.5,5.0 L350.6,4.8 L338.5,4.6 L331.0,4.9 L329.1,5.5 L326.6,6.0 L324.1,6.9 L319.4,9.1Z M333.0,18.3 L337.1,17.0 L345.8,17.0 L347.0,17.2 L349.1,18.0 L350.9,18.3 L353.3,19.5 L355.8,21.9 L358.4,25.4 L359.5,28.4 L360.0,30.9 L360.8,33.1 L360.9,40.9 L360.7,42.4 L360.0,45.2 L359.7,47.2 L358.2,50.5 L356.3,53.6 L353.9,56.0 L353.0,56.6 L350.6,57.7 L348.6,58.0 L346.4,58.7 L340.5,58.9 L336.9,58.6 L335.2,58.0 L333.2,57.7 L330.0,56.1 L327.4,53.2 L325.5,50.1 L324.1,47.2 L323.9,45.4 L323.1,41.9 L323.0,38.1 L323.3,31.9 L325.3,26.2 L326.8,23.2 L328.0,21.9 L330.2,19.8Z"/><path fill="#6d6d6d" fill-rule="evenodd" d="M394.2,7.0 L391.4,8.2 L389.4,9.7 L388.0,11.1 L386.3,13.9 L386.0,14.9 L385.4,18.5 L386.0,23.0 L387.3,25.6 L388.4,27.2 L390.1,28.8 L392.2,30.0 L394.8,31.0 L399.9,31.0 L401.1,30.8 L403.2,30.0 L405.5,28.3 L406.5,27.4 L408.7,24.8 L410.0,21.1 L409.9,16.2 L408.7,13.2 L407.7,11.6 L405.7,9.5 L404.0,8.2 L400.9,6.9 L396.4,6.8Z M398.0,9.0 L401.4,10.1 L403.6,11.5 L404.6,12.4 L406.8,15.6 L407.0,19.6 L406.7,22.1 L404.8,25.2 L404.1,26.1 L401.5,27.7 L397.1,28.4 L393.9,27.7 L392.1,26.6 L391.1,25.8 L389.1,23.1 L388.1,20.6 L388.0,18.8 L388.3,16.8 L389.1,14.6 L391.2,12.0 L394.0,10.1 L397.1,9.1Z M396.2,12.2 L393.8,13.4 L392.9,14.4 L392.3,15.4 L391.6,18.4 L392.0,21.6 L393.3,23.5 L395.2,24.8 L398.0,25.1 L400.4,24.9 L401.6,24.1 L403.2,22.6 L403.6,21.8 L403.5,21.0 L402.9,20.6 L402.0,20.5 L401.2,20.7 L399.6,21.9 L398.4,22.4 L397.6,22.4 L396.2,22.0 L395.3,21.2 L394.6,19.9 L394.4,18.5 L394.7,17.1 L395.8,15.8 L397.4,15.0 L398.9,15.2 L401.1,16.8 L401.9,17.1 L403.2,16.9 L403.5,16.6 L403.5,16.0 L401.9,13.6 L401.0,12.9 L398.6,12.1Z M5.0,86.8 L4.5,87.5 L4.4,88.8 L4.7,89.6 L5.5,90.1 L6.4,90.2 L14.4,90.1 L15.1,90.3 L15.6,90.7 L15.8,91.2 L16.0,93.0 L15.9,103.0 L16.1,105.2 L16.5,105.9 L17.2,106.2 L19.4,106.2 L20.2,105.9 L20.7,105.0 L20.9,102.8 L20.9,88.6 L20.8,87.8 L20.4,86.9 L19.7,86.5 L19.0,86.4 L6.2,86.3Z M5.5,95.8 L4.8,96.3 L4.5,97.0 L4.4,105.2 L4.8,105.9 L5.4,106.1 L8.2,106.1 L8.9,105.7 L9.2,105.0 L9.2,96.8 L8.9,96.2 L8.2,95.8Z M27.8,86.5 L27.1,87.4 L26.9,88.8 L27.0,89.5 L27.5,90.0 L28.1,90.2 L34.8,90.2 L35.4,90.4 L35.8,90.9 L36.1,92.0 L36.0,102.6 L36.2,105.5 L36.6,106.2 L37.4,106.6 L39.5,106.5 L40.1,106.3 L40.8,105.5 L41.0,104.2 L41.0,91.2 L41.5,90.5 L42.7,89.8 L43.1,89.2 L43.4,88.1 L43.1,87.1 L42.4,86.6 L41.4,86.4 L30.1,86.4 L28.5,86.3Z M53.2,86.3 L51.2,86.7 L50.7,87.2 L50.4,87.9 L50.4,105.1 L50.9,105.9 L51.9,106.2 L54.6,106.0 L55.2,105.6 L55.4,104.8 L55.2,102.9 L55.3,87.8 L54.7,86.8Z M63.6,86.6 L63.0,87.4 L62.9,88.5 L63.1,89.5 L63.8,90.1 L64.5,90.3 L70.4,90.1 L71.0,90.3 L71.5,90.8 L71.8,92.0 L71.8,98.2 L71.6,101.5 L71.1,102.4 L69.9,102.8 L67.1,102.6 L63.8,102.8 L63.2,103.3 L62.9,103.9 L62.9,105.0 L63.2,105.7 L63.8,106.1 L64.5,106.3 L77.0,106.1 L78.3,105.7 L78.9,104.8 L78.9,103.3 L78.5,102.7 L77.2,102.2 L76.8,101.2 L76.9,88.6 L76.8,87.8 L76.4,86.9 L75.7,86.5 L75.0,86.4 L64.5,86.3Z M100.5,86.5 L99.8,86.3 L97.9,86.5 L97.0,86.9 L96.7,87.4 L96.8,94.6 L96.1,98.9 L95.2,100.3 L94.2,101.1 L93.4,101.4 L92.7,101.1 L92.3,100.4 L90.8,91.6 L89.7,87.3 L89.0,86.6 L87.0,86.3 L86.1,86.4 L85.3,86.9 L85.0,87.8 L85.1,88.8 L85.7,90.6 L86.1,93.0 L86.9,95.6 L88.0,101.4 L88.1,102.4 L87.9,103.1 L87.4,103.6 L84.8,104.2 L83.9,104.8 L83.5,105.5 L83.5,106.1 L83.6,106.9 L84.1,107.5 L84.9,107.9 L85.9,107.8 L91.6,105.9 L97.0,103.6 L99.1,101.8 L100.6,99.4 L101.2,97.0 L101.1,87.9 L101.0,87.1Z M108.9,82.3 L108.1,82.9 L107.8,83.9 L107.6,88.8 L108.0,89.7 L108.6,90.1 L109.8,90.2 L115.5,90.2 L116.1,90.5 L116.4,91.0 L116.3,92.0 L111.3,105.0 L111.5,105.7 L112.1,106.1 L113.6,106.2 L114.8,106.1 L115.7,105.6 L116.4,104.6 L119.1,96.9 L119.8,95.4 L121.7,90.1 L122.5,87.3 L122.1,86.7 L121.2,86.4 L113.1,86.3 L112.3,85.5 L112.0,83.5 L111.7,82.9 L110.6,82.4Z M141.4,86.5 L140.7,87.1 L140.5,88.0 L140.6,89.1 L141.1,89.8 L142.2,90.2 L147.0,90.3 L147.7,90.6 L148.2,91.2 L148.4,92.1 L148.3,109.9 L148.7,110.5 L149.4,110.8 L152.0,111.0 L152.9,110.8 L153.5,110.0 L153.6,107.5 L153.5,87.4 L152.8,86.7 L151.4,86.4 L142.2,86.3Z M161.6,86.8 L161.0,87.9 L161.0,88.9 L161.4,89.5 L162.9,90.5 L163.2,91.4 L163.4,101.0 L163.1,101.7 L162.6,102.3 L160.6,102.8 L159.9,103.4 L159.7,104.6 L160.1,105.7 L160.8,106.1 L162.0,106.2 L166.8,106.1 L167.3,106.0 L167.8,105.6 L168.0,104.6 L168.0,91.0 L168.2,90.5 L168.6,90.1 L170.2,90.0 L172.0,90.2 L172.8,90.5 L173.4,91.2 L174.3,93.1 L174.8,96.8 L174.7,104.8 L174.8,105.4 L175.4,106.0 L176.2,106.3 L178.0,106.2 L178.9,105.7 L179.4,105.0 L179.6,104.2 L179.5,95.1 L179.0,91.0 L178.0,88.9 L177.5,88.2 L175.8,87.0 L174.8,86.7 L170.5,86.4 L163.0,86.4 L162.1,86.5Z M189.6,86.4 L188.1,86.7 L187.7,87.1 L187.5,87.8 L187.4,104.9 L187.6,105.4 L188.1,105.9 L190.4,106.2 L191.9,105.9 L192.5,105.0 L192.4,88.0 L192.2,87.3 L191.7,86.7 L191.1,86.5Z M217.5,86.7 L216.9,86.4 L215.8,86.3 L214.9,86.5 L214.2,87.1 L213.9,88.1 L213.9,92.9 L213.7,94.0 L213.0,95.2 L212.0,95.7 L211.5,95.6 L211.0,95.2 L207.8,90.2 L205.4,87.0 L204.5,86.5 L203.4,86.4 L201.9,86.4 L201.1,86.8 L201.0,87.2 L201.1,87.7 L203.8,91.5 L204.2,92.4 L203.8,93.1 L202.5,94.1 L201.3,95.4 L200.5,96.8 L200.1,100.4 L200.1,104.6 L200.3,105.3 L200.7,105.8 L201.8,106.2 L203.2,106.3 L204.1,106.0 L204.5,105.5 L204.9,103.0 L204.8,99.9 L205.0,96.9 L205.4,95.9 L206.2,95.5 L207.0,96.0 L209.7,100.5 L213.2,105.5 L214.1,106.0 L217.0,106.3 L217.6,106.0 L217.8,105.6 L217.7,105.0 L214.3,100.2 L214.0,99.5 L214.3,98.7 L217.1,96.2 L217.9,94.9 L218.1,92.6 L218.1,88.6 L217.9,87.4Z M239.3,86.6 L238.9,87.1 L238.8,87.9 L238.7,104.8 L239.0,105.6 L239.6,106.1 L240.5,106.3 L253.6,106.2 L254.8,105.7 L255.3,105.0 L255.5,103.0 L255.5,94.2 L255.2,91.1 L254.0,88.3 L253.2,87.7 L252.2,87.2 L249.6,86.5 L242.5,86.5 L240.1,86.3Z M243.8,90.1 L245.1,89.9 L249.0,90.0 L250.0,90.5 L250.7,91.5 L251.0,93.0 L251.2,101.5 L251.0,102.2 L250.5,102.8 L249.8,103.0 L244.6,102.9 L243.9,102.7 L243.4,102.2 L243.2,97.4 L243.2,91.1 L243.3,90.5Z M264.5,86.4 L263.7,86.8 L263.3,87.8 L263.3,96.4 L263.6,97.1 L264.2,97.6 L266.8,97.8 L267.8,97.1 L268.2,96.0 L268.2,87.8 L267.9,87.1 L267.1,86.5 L266.2,86.4Z M276.1,87.1 L275.8,87.8 L275.9,89.6 L276.7,97.0 L277.0,101.8 L277.3,104.9 L277.9,105.9 L279.1,106.2 L290.4,106.2 L291.9,105.9 L293.2,105.3 L294.6,104.5 L295.8,103.4 L296.9,101.5 L297.7,99.8 L297.9,98.5 L298.0,88.6 L297.8,87.4 L297.4,86.8 L296.5,86.4 L295.1,86.4 L294.3,86.8 L293.9,87.4 L293.7,96.9 L293.1,99.2 L292.5,100.5 L291.2,101.7 L289.5,102.7 L285.6,103.0 L282.8,102.8 L282.1,102.5 L281.8,102.0 L279.9,87.3 L279.2,86.6 L278.0,86.4 L276.9,86.5Z M286.5,86.3 L285.4,86.9 L284.9,88.0 L284.9,97.2 L285.2,98.1 L285.8,98.5 L288.4,98.6 L289.1,98.2 L289.3,97.4 L289.1,95.1 L289.2,87.9 L289.0,87.3 L288.4,86.7 L287.4,86.3Z M307.1,86.5 L306.4,86.8 L306.0,87.6 L306.0,96.8 L306.3,97.3 L306.8,97.6 L309.9,97.8 L310.7,97.2 L310.9,96.2 L310.9,87.6 L310.4,86.8 L309.6,86.3Z M331.1,86.6 L330.1,86.3 L320.1,86.4 L319.0,86.6 L318.3,87.2 L318.0,88.0 L318.1,88.9 L318.4,89.6 L318.9,90.0 L320.2,90.3 L326.1,90.2 L326.8,90.7 L327.1,91.8 L327.2,100.9 L326.9,102.0 L326.5,102.4 L325.9,102.6 L324.0,102.8 L320.2,102.6 L318.9,102.9 L318.3,103.4 L318.0,104.2 L318.2,105.2 L318.8,105.9 L320.2,106.3 L332.0,106.2 L333.2,106.0 L334.0,105.5 L334.2,104.6 L334.1,103.4 L333.7,102.9 L332.4,102.2 L331.9,101.1 L332.0,88.1 L331.8,87.3Z M340.9,82.3 L340.1,82.9 L339.8,83.9 L339.6,88.8 L340.0,89.7 L340.5,90.0 L341.4,90.2 L347.5,90.3 L348.2,90.6 L348.4,91.1 L348.3,92.1 L347.5,94.6 L343.3,105.0 L343.5,105.7 L344.1,106.1 L346.8,106.1 L347.9,105.5 L348.8,103.9 L354.8,87.3 L354.4,86.7 L353.6,86.4 L345.1,86.3 L344.3,85.5 L344.0,83.5 L343.7,82.8 L342.9,82.4Z M361.0,86.6 L360.5,87.5 L360.5,89.4 L361.0,90.0 L362.6,90.4 L363.0,91.4 L362.8,93.4 L362.1,95.2 L361.9,97.2 L361.1,99.8 L360.2,103.9 L360.0,105.1 L360.4,105.8 L361.1,106.3 L363.1,106.2 L363.8,106.0 L364.3,105.5 L365.7,100.4 L366.2,96.9 L367.6,91.2 L368.2,90.4 L369.0,90.0 L370.9,90.3 L372.1,91.2 L372.9,92.6 L373.1,94.8 L373.0,101.6 L372.4,102.4 L370.5,102.8 L369.7,103.3 L369.2,104.4 L369.4,105.5 L369.9,106.0 L370.9,106.2 L375.2,106.2 L376.6,106.1 L377.4,105.8 L377.8,104.9 L377.7,93.6 L376.8,90.2 L376.0,88.9 L375.2,88.1 L373.8,87.2 L372.2,86.7 L370.4,86.7 L368.6,86.4 L362.1,86.3Z"/></svg>';
+var SIZE_ORDER=['XXS','XS','S','M','L','XL','XXL','2XL','XXXL','3XL','4XL','5XL','6XL'];
+var IC={
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  repeat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
+  cart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.2a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 7H6"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  check:'<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>'
+};
+var S={token:'',data:null,cart:{},view:'home',cat:'',q:'',ordersOpen:{}};
+
+/* ---------- כלים ---------- */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function jsq(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+function store(k,v){try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){} return null;}
+function toast(m,ms){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove();},ms||2600);}
+function busy(on){var b=$('busy'); if(on&&!b){b=document.createElement('div');b.id='busy';b.className='busy';b.innerHTML='<div class="spin"></div>';document.body.appendChild(b);} if(!on&&b) b.remove();}
+function heDate(d){ if(!d) return ''; var p=String(d).slice(0,10).split('-'); return +p[2]+'/'+(+p[1])+'/'+p[0].slice(2); }
+function sizeRank(s){ s=String(s||'').toUpperCase(); var i=SIZE_ORDER.indexOf(s); if(i>-1) return i; var n=parseFloat(s); return isNaN(n)?500:100+n; }
+function initials(t){ var w=String(t||'').replace(/[^֐-׿A-Za-z0-9 ]/g,'').trim().split(/\s+/); return (w[0]||'').slice(0,1)+((w[1]||'').slice(0,1)); }
+
+function call(action,data){
+  return new Promise(function(res,rej){
+    var req={action:action,token:S.token,data:data||{}};
+    var done=function(r){ if(r&&r.ok) res(r.data); else { if(r&&r.relogin){ logout(true); } rej(new Error((r&&r.error)||'שגיאה')); } };
+    if(IS_DEMO){ setTimeout(function(){ try{ done(Demo.api(req)); }catch(e){ rej(e); } },250); return; }
+    fetch('https://script.google.com/macros/s/'+API_URL+'/exec',{method:'POST',body:JSON.stringify(req),credentials:'omit',redirect:'follow'})
+      .then(function(r){return r.json();}).then(done).catch(function(){ rej(new Error('אין חיבור — בדקו אינטרנט ונסו שוב')); });
+  });
+}
+function fail(e){ busy(false); toast(e.message||'שגיאה',3500); }
+
+/* ---------- נתונים ---------- */
+var MODELS=[], BY_SKU={}, MINE={}, MODEL_MINE={};
+function prepare(){
+  var d=S.data, g={}; BY_SKU={}; MINE={}; MODEL_MINE={};
+  d.mine.forEach(function(m){ MINE[m.sku]=m; });
+  d.products.forEach(function(p){
+    BY_SKU[p.sku]=p; var k=p.model||p.sku;
+    if(!g[k]) g[k]={key:k,name:k,cat:p.cat||'אחר',img:'',link:'',about:'',sale:false,items:[],mine:null};
+    var m=g[k]; m.items.push(p); if(!m.img&&p.img) m.img=p.img; if(!m.link&&p.link) m.link=p.link; if(!m.about&&p.about) m.about=p.about; if(p.sale) m.sale=true;
+    if(MINE[p.sku]){ var mm=MINE[p.sku]; if(!m.mine||mm.lastDate>m.mine.lastDate) m.mine={lastDate:mm.lastDate,times:mm.times}; MODEL_MINE[k]=1; }
+  });
+  MODELS=Object.keys(g).map(function(k){ var m=g[k]; m.items.sort(function(a,b){return sizeRank(a.size)-sizeRank(b.size);}); m.text=(m.name+' '+m.cat+' '+m.items.map(function(i){return i.sku+' '+(i.desc||'');}).join(' ')).toLowerCase(); return m; });
+  MODELS.sort(function(a,b){ return (b.sale?1:0)-(a.sale?1:0) || a.name.localeCompare(b.name,'he'); });
+  var saved=store('cargo_cart_'+d.custId); try{ S.cart=saved?JSON.parse(saved):{}; }catch(e){ S.cart={}; }
+  Object.keys(S.cart).forEach(function(k){ if(!BY_SKU[k]) delete S.cart[k]; });
+}
+function modelOf(key){ for(var i=0;i<MODELS.length;i++) if(MODELS[i].key===key) return MODELS[i]; return null; }
+function saveCart(){ store('cargo_cart_'+S.data.custId, JSON.stringify(S.cart)); }
+function cartUnits(){ return Object.keys(S.cart).reduce(function(a,k){return a+S.cart[k];},0); }
+function modelUnits(m){ return m.items.reduce(function(a,i){return a+(S.cart[i.sku]||0);},0); }
+function setQty(sku,q){ q=Math.max(0,Math.min(9999,Math.round(Number(q)||0))); if(q) S.cart[sku]=q; else delete S.cart[sku]; saveCart(); }
+
+/* ---------- מסגרת ---------- */
+function shell(inner,opts){
+  opts=opts||{};
+  var d=S.data, n=cartUnits();
+  var tabs=[['home','בית',IC.home],['mine','הפריטים שלי',IC.repeat],['catalog','קטלוג',IC.grid],['orders','הזמנות',IC.list],['cart','סל',IC.cart]];
+  return (d.test?'<div class="testbar">מצב בדיקה — הזמנות מכאן לא נשלחות לפריוריטי</div>':'')+
+    '<div class="top"><div class="in"><div class="logo" onclick="go(\'home\')">'+LOGO+'</div><div class="who"><b>'+esc(d.name)+'</b>פורטל הזמנות</div>'+
+    '<button class="iconbtn" aria-label="החשבון שלי" onclick="account()">'+IC.user+'</button></div>'+
+    (opts.search?'<div class="search">'+IC.search+'<input id="q" type="search" placeholder="חיפוש פריט, מק&quot;ט או מידה" value="'+esc(S.q)+'" oninput="S.q=this.value;'+(S.view==='catalog'?'renderGrid()':'searchGo()')+'"></div>':'')+'</div>'+
+    '<div class="wrap" id="main">'+inner+'</div>'+
+    (n&&S.view!=='cart'&&S.view!=='done'?'<div class="cartbar"><button class="btn" onclick="go(\'cart\')"><span>'+IC.cart.replace('<svg','<svg width="20" height="20"')+' בסל '+n+' יחידות</span><span>לסיום הזמנה ›</span></button></div>':'')+
+    '<div class="nav"><div class="in">'+tabs.map(function(t){ return '<button class="'+(S.view===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[2]+t[1]+(t[0]==='cart'&&n?'<span class="dot">'+n+'</span>':'')+'</button>'; }).join('')+'</div></div>';
+}
+function render(html){ $('root').innerHTML=html; }
+function go(v){ S.view=v; if(v!=='catalog') S.q=''; ({home:home,mine:mine,catalog:catalog,orders:orders,cart:cart}[v]||home)(); window.scrollTo(0,0); }
+function searchGo(){ if(S.q.trim().length>=2){ S.view='catalog'; S.cat=''; catalog(); var q=$('q'); if(q){ q.focus(); var v=q.value; q.value=''; q.value=v; } } }
+
+/* ---------- כניסה ---------- */
+function login(msg,user){
+  render('<div class="login"><div class="box">'+LOGO_FULL.replace('<svg','<svg class="lg"')+'<p class="sub">פורטל הזמנות ללקוחות עסקיים</p>'+
+    '<div class="card" style="padding:18px"><label for="lu">מייל או טלפון</label><input type="text" id="lu" autocomplete="username" inputmode="email" dir="ltr" style="text-align:right" value="'+esc(user||'')+'">'+
+    '<label for="lp">סיסמה</label><input type="password" id="lp" autocomplete="current-password" dir="ltr" style="text-align:right" onkeydown="if(event.key===\'Enter\')doLogin()">'+
+    '<p class="muted small" style="margin:6px 0 16px">בכניסה הראשונה: הסיסמה היא מספר הלקוח שלכם אצלנו (מופיע בחשבונית).</p>'+
+    '<button class="btn" onclick="doLogin()">כניסה</button>'+(msg?'<p class="small" style="color:var(--bad);text-align:center;margin-bottom:0">'+esc(msg)+'</p>':'')+'</div>'+
+    (IS_DEMO?'<p class="muted small" style="text-align:center">תצוגה לדוגמה: shayz / 99999</p>':'')+'</div></div>');
+}
+function doLogin(){
+  var u=$('lu').value.trim(), p=$('lp').value.trim(); if(!u||!p) return toast('מלאו מייל/טלפון וסיסמה');
+  busy(true); call('portalLogin',{user:u,pass:p}).then(function(r){ S.token=r.token; store('cargo_portal_token',r.token); return load(); }).catch(function(e){ busy(false); login(e.message,u); var lp=$('lp'); if(lp) lp.focus(); });
+}
+function load(){ busy(true); return call('portalData').then(function(d){ busy(false); S.data=d; prepare(); go('home'); }).catch(fail); }
+function logout(silent){ store('cargo_portal_token',null); S.token=''; S.data=null; login(silent?'צריך להתחבר מחדש':''); }
+
+/* ---------- כרטיס מוצר ---------- */
+function imgStyle(m){ return m.img?' style="background-image:url(\''+esc(m.img)+'\')"':''; }
+function pcard(m){
+  var n=modelUnits(m);
+  return '<div class="pcard" onclick="openModel(\''+jsq(m.key)+'\')"><div class="pimg"'+imgStyle(m)+'>'+(m.img?'':esc(initials(m.name)))+'</div>'+
+    '<div class="tags">'+(m.sale?'<span class="badge b-sale">מבצע</span>':'')+(!MODEL_MINE[m.key]&&S.data.mine.length?'<span class="badge b-new">חדש לכם</span>':'')+'</div>'+(n?'<span class="incart">✓ '+n+'</span>':'')+
+    '<div class="pb"><div class="pn">'+esc(m.name)+'</div><div class="pm">'+m.items.length+' '+(m.items.length>1?'מידות':'פריט')+(m.cat?' · '+esc(m.cat):'')+'</div>'+(m.mine?'<div class="pm" style="color:var(--brand);font-weight:700">הזמנתם ב-'+heDate(m.mine.lastDate)+'</div>':'')+'</div></div>';
+}
+
+/* ---------- בית ---------- */
+function home(){
+  var d=S.data, mineModels=MODELS.filter(function(m){return MODEL_MINE[m.key];}), sale=MODELS.filter(function(m){return m.sale;});
+  var cats={}; MODELS.forEach(function(m){ if(!cats[m.cat]) cats[m.cat]={n:0,img:''}; cats[m.cat].n++; if(!cats[m.cat].img&&m.img) cats[m.cat].img=m.img; });
+  var last=d.orders[0];
+  var h='<div class="hero"><div class="ring"></div><h1>שלום '+esc(String(d.name).split(' ')[0])+' 👋</h1>'+
+    (mineModels.length?'<p>מה חסר לכם השבוע? הפריטים שאתם מזמינים תמיד מחכים כאן.</p><button class="btn" onclick="go(\'mine\')">'+IC.repeat.replace('<svg','<svg width="20" height="20"')+' להזמין שוב</button>':
+      '<p>בוחרים דגם, מסמנים כמויות לפי מידה, ושולחים. זה הכל.</p><button class="btn" onclick="go(\'catalog\')">לקטלוג</button>')+'</div>';
+  h+='<div class="quick"><button onclick="go(\'orders\')"><b>ההזמנות שלי</b><span>'+(last?'אחרונה: '+heDate(last.date)+' · '+esc(last.status):'עוד אין הזמנות')+'</span></button>'+
+    '<button onclick="'+(d.phone?'contact()':'go(\'catalog\')')+'"><b>'+(d.phone?'דברו איתנו':'כל הקטלוג')+'</b><span>'+(d.phone?'וואטסאפ או טלפון למשרד':MODELS.length+' דגמים')+'</span></button></div>';
+  if(sale.length) h+='<h2>🔥 מבצעים<button class="more" onclick="S.cat=\'__sale\';go(\'catalog\')">הכל ›</button></h2><div class="hscroll">'+sale.slice(0,12).map(pcard).join('')+'</div>';
+  if(mineModels.length) h+='<h2>הפריטים שלכם<button class="more" onclick="go(\'mine\')">הכל ›</button></h2><div class="hscroll">'+mineModels.sort(function(a,b){return b.mine.lastDate.localeCompare(a.mine.lastDate);}).slice(0,12).map(pcard).join('')+'</div>';
+  var ck=Object.keys(cats).sort(function(a,b){return cats[b].n-cats[a].n;});
+  if(ck.length>1) h+='<h2>קטגוריות</h2><div class="cats">'+ck.map(function(c){ return '<button class="cat"'+(cats[c].img?' style="background-image:url(\''+esc(cats[c].img)+'\')"':'')+' onclick="S.cat=\''+jsq(c)+'\';go(\'catalog\')"><span>'+esc(c)+'</span></button>'; }).join('')+'</div>';
+  else h+='<h2>הקטלוג<button class="more" onclick="go(\'catalog\')">הכל ›</button></h2><div class="grid">'+MODELS.slice(0,8).map(pcard).join('')+'</div>';
+  render(shell(h,{search:true}));
+}
+
+/* ---------- הפריטים שלי ---------- */
+function mine(){
+  var list=MODELS.filter(function(m){return MODEL_MINE[m.key];}).sort(function(a,b){return b.mine.lastDate.localeCompare(a.mine.lastDate);});
+  var h='<h1>הפריטים שלי</h1><p class="muted" style="margin-top:0">מה שהזמנתם בעבר. "כמו בפעם הקודמת" ממלא את אותן כמויות, ואפשר לשנות.</p>';
+  if(!list.length) h+='<div class="empty card"><b>עוד לא הזמנתם דרך המערכת</b>אחרי ההזמנה הראשונה, הפריטים שלכם יופיעו כאן להזמנה חוזרת מהירה.<div style="margin-top:14px"><button class="btn sm" onclick="go(\'catalog\')">לקטלוג</button></div></div>';
+  else {
+    h+='<button class="btn ghost" style="margin-bottom:12px" onclick="fillAllLast()">'+IC.repeat.replace('<svg','<svg width="20" height="20"')+' הכל כמו בפעם הקודמת</button>';
+    h+=list.map(function(m){
+      var n=modelUnits(m), lastQ=m.items.reduce(function(a,i){ var x=MINE[i.sku]; return a+(x&&x.lastDate===m.mine.lastDate?x.lastQty:0); },0);
+      return '<div class="mrow"><div class="pimg"'+imgStyle(m)+' onclick="openModel(\''+jsq(m.key)+'\')">'+(m.img?'':esc(initials(m.name)))+'</div><div class="g" onclick="openModel(\''+jsq(m.key)+'\')"><b>'+esc(m.name)+'</b><span class="small muted">פעם אחרונה '+heDate(m.mine.lastDate)+(lastQ?' · '+lastQ+' יח\'':'')+'</span>'+(n?'<div class="small" style="color:var(--ok);font-weight:800">✓ בסל '+n+'</div>':'')+'</div>'+
+        '<button class="btn sm '+(n?'ghost':'')+'" onclick="'+(n?'openModel(\''+jsq(m.key)+'\')':'fillLast(\''+jsq(m.key)+'\')')+'">'+(n?'עריכה':'כמו פעם קודמת')+'</button></div>';
+    }).join('');
+  }
+  render(shell(h));
+}
+function lastFor(m){ var out={}; m.items.forEach(function(i){ var x=MINE[i.sku]; if(x&&x.lastDate===m.mine.lastDate&&x.lastQty) out[i.sku]=x.lastQty; }); return out; }
+function fillLast(key){ var m=modelOf(key), l=lastFor(m), k=Object.keys(l); k.forEach(function(s){ setQty(s,l[s]); }); toast(k.length?'נוסף לסל: '+m.name:'אין כמויות קודמות — בחרו מידות'); if(!k.length) openModel(key); else mine(); }
+function fillAllLast(){ var c=0; MODELS.filter(function(m){return MODEL_MINE[m.key];}).forEach(function(m){ var l=lastFor(m); Object.keys(l).forEach(function(s){ if(!S.cart[s]){ setQty(s,l[s]); c++; } }); }); toast(c?'נוספו '+c+' שורות לסל — אפשר לשנות לפני שליחה':'הכל כבר בסל'); mine(); }
+
+/* ---------- קטלוג ---------- */
+function catalog(){
+  var cats={}; MODELS.forEach(function(m){ cats[m.cat]=(cats[m.cat]||0)+1; });
+  var ck=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a];});
+  var hasSale=MODELS.some(function(m){return m.sale;}), hasNew=S.data.mine.length>0;
+  var chips=[['','הכל']].concat(hasSale?[['__sale','🔥 מבצעים']]:[]).concat(hasNew?[['__new','חדש לכם']]:[]).concat(ck.map(function(c){return [c,c];}));
+  var h='<div class="chips">'+chips.map(function(c){ return '<button class="chip'+(S.cat===c[0]?' on':'')+'" onclick="S.cat=\''+jsq(c[0])+'\';catalog()">'+esc(c[1])+'</button>'; }).join('')+'</div><div id="gridbox"></div>';
+  render(shell(h,{search:true})); renderGrid();
+}
+function renderGrid(){
+  var words=S.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  var list=MODELS.filter(function(m){
+    if(S.cat==='__sale'&&!m.sale) return false; if(S.cat==='__new'&&MODEL_MINE[m.key]) return false;
+    if(S.cat&&S.cat.indexOf('__')!==0&&m.cat!==S.cat) return false;
+    return words.every(function(w){return m.text.indexOf(w)>-1;});
+  });
+  var shown=list.slice(0,120);
+  $('gridbox').innerHTML=shown.length?'<p class="muted small" style="margin:0 0 10px">'+list.length+' דגמים</p><div class="grid">'+shown.map(pcard).join('')+'</div>'+(list.length>shown.length?'<p class="muted small" style="text-align:center">מוצגים 120 — חפשו כדי לצמצם</p>':''):
+    '<div class="empty"><b>לא מצאנו</b>נסו מילה אחרת, או מק"ט.'+(S.data.phone?'<div style="margin-top:12px"><button class="btn sm ghost" onclick="contact(\'מחפש פריט: '+jsq(S.q)+'\')">לא מוצאים? שאלו אותנו</button></div>':'')+'</div>';
+}
+
+/* ---------- דגם: בחירת מידות ---------- */
+function openModel(key){
+  var m=modelOf(key); if(!m) return;
+  var o=document.createElement('div'); o.className='overlay'; o.id='ov'; o.onclick=function(e){ if(e.target===o) closeModel(); };
+  o.innerHTML='<div class="sheet" role="dialog" aria-label="'+esc(m.name)+'"><div class="grab"></div>'+(m.img?'<div class="simg" style="background-image:url(\''+esc(m.img)+'\')"></div>':'')+
+    '<div class="sb"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><h2 style="margin:0 0 4px">'+esc(m.name)+'</h2><div class="muted small">'+esc(m.cat)+(m.mine?' · הזמנתם ב-'+heDate(m.mine.lastDate):'')+'</div></div>'+(m.sale?'<span class="badge b-sale">מבצע</span>':'')+'</div>'+
+    (m.about?'<p class="small" style="color:var(--ink2);margin:10px 0 0">'+esc(m.about)+'</p>':'')+(m.link?'<a class="small" style="color:var(--brand);font-weight:700" href="'+esc(m.link)+'" target="_blank" rel="noopener">פרטים ותמונות באתר ›</a>':'')+
+    (m.mine?'<button class="btn ghost sm" style="margin-top:12px" onclick="sheetFillLast(\''+jsq(m.key)+'\')">'+IC.repeat.replace('<svg','<svg width="18" height="18"')+' כמו בפעם הקודמת</button>':'')+
+    '<div class="sizes" id="szs"></div><div style="margin-top:16px;display:flex;gap:10px"><button class="btn" onclick="closeModel()" id="sheetDone"></button></div></div></div>';
+  document.body.appendChild(o); document.body.style.overflow='hidden'; S.sheet=key; renderSizes();
+}
+function renderSizes(){
+  var m=modelOf(S.sheet); if(!m||!$('szs')) return;
+  $('szs').innerHTML=m.items.map(function(i){ var q=S.cart[i.sku]||0, x=MINE[i.sku];
+    return '<div class="sz'+(q?' has':'')+'"><div class="l">'+esc(i.size||'—')+'</div><div class="h">'+(x?'פעם קודמת '+x.lastQty:(i.price?'₪'+i.price:''))+'</div>'+
+      '<div class="step"><button aria-label="הוסף" onclick="bump(\''+jsq(i.sku)+'\',1)">+</button><input inputmode="numeric" aria-label="כמות '+esc(i.size)+'" value="'+(q||'')+'" placeholder="0" onfocus="this.select()" onchange="setQty(\''+jsq(i.sku)+'\',this.value);renderSizes()"><button aria-label="הפחת" onclick="bump(\''+jsq(i.sku)+'\',-1)">−</button></div></div>';
+  }).join('');
+  var n=modelUnits(m); $('sheetDone').textContent=n?'✓ בסל '+n+' יחידות — סגירה':'סגירה';
+}
+function bump(sku,d){ setQty(sku,(S.cart[sku]||0)+d); renderSizes(); }
+function sheetFillLast(key){ var l=lastFor(modelOf(key)); Object.keys(l).forEach(function(s){ setQty(s,l[s]); }); renderSizes(); }
+function closeModel(){ var o=$('ov'); if(o) o.remove(); document.body.style.overflow=''; S.sheet=null; var y=window.scrollY; ({home:home,mine:mine,catalog:catalog,orders:orders,cart:cart}[S.view]||home)(); window.scrollTo(0,y); }
+
+/* ---------- סל ---------- */
+function cart(){
+  var keys=Object.keys(S.cart), byM={};
+  keys.forEach(function(s){ var p=BY_SKU[s]; var k=p.model||p.sku; (byM[k]=byM[k]||[]).push(p); });
+  var h='<h1>הסל שלי</h1>';
+  if(!keys.length){ render(shell(h+'<div class="empty card"><b>הסל ריק</b>בחרו פריטים מ"הפריטים שלי" או מהקטלוג.<div style="margin-top:14px;display:flex;gap:8px;justify-content:center"><button class="btn sm" onclick="go(\'mine\')">הפריטים שלי</button><button class="btn sm ghost" onclick="go(\'catalog\')">קטלוג</button></div></div>')); return; }
+  var total=0;
+  h+='<div class="card">'+Object.keys(byM).map(function(k){ var m=modelOf(k);
+    var ps=byM[k].sort(function(a,b){return sizeRank(a.size)-sizeRank(b.size);});
+    return '<div class="cline"><div class="pimg" style="width:56px;height:56px;border-radius:10px;font-size:16px;flex:none'+(m&&m.img?';background-image:url(\''+esc(m.img)+'\')':'')+'">'+(m&&m.img?'':esc(initials(k)))+'</div><div style="flex:1;min-width:0"><b>'+esc(k)+'</b><div class="small">'+
+      ps.map(function(p){ total+=S.cart[p.sku]*(p.price||0); return '<span class="badge b-gray" style="margin:4px 0 0 4px">'+esc(p.size||p.sku)+' × '+S.cart[p.sku]+'</span>'; }).join('')+'</div></div>'+
+      '<button class="btn sm ghost" onclick="openModel(\''+jsq(k)+'\')">עריכה</button></div>';
+  }).join('')+'<div style="display:flex;justify-content:space-between;font-weight:800;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><span>סה"כ</span><span>'+cartUnits()+' יחידות'+(S.data.showPrices&&total?' · ₪'+Math.round(total).toLocaleString()+' לפני מע"מ':'')+'</span></div></div>'+
+    '<label for="cref">מספר הזמנה שלכם (לא חובה)</label><input type="text" id="cref" maxlength="40" value="'+esc(store('cargo_ref')||'')+'" oninput="store(\'cargo_ref\',this.value)">'+
+    '<label for="cnotes">הערות (משלוח, רקמה, דחיפות…)</label><textarea id="cnotes" rows="3" oninput="store(\'cargo_notes\',this.value)">'+esc(store('cargo_notes')||'')+'</textarea>'+
+    '<div style="margin-top:16px;display:flex;gap:10px"><button class="btn" onclick="sendOrder()">שליחת הזמנה</button></div>'+
+    '<button class="btn ghost sm" style="margin:12px auto 0" onclick="if(confirm(\'לרוקן את הסל?\')){S.cart={};saveCart();cart();}">ריקון הסל</button>';
+  render(shell(h));
+}
+function sendOrder(){
+  var lines=Object.keys(S.cart).map(function(s){return {sku:s,qty:S.cart[s]};}); if(!lines.length) return;
+  busy(true);
+  call('portalOrder',{lines:lines,notes:$('cnotes').value,ref:$('cref').value}).then(function(r){
+    busy(false); S.cart={}; saveCart(); store('cargo_ref',null); store('cargo_notes',null);
+    S.view='done';
+    render(shell('<div class="done"><div class="ok">'+IC.check+'</div><h1>ההזמנה נשלחה!</h1><p class="muted">'+r.units+' יחידות · '+esc(r.status)+'<br>שלחנו לכם אישור במייל.</p><div style="display:flex;gap:10px;justify-content:center;margin-top:18px"><button class="btn sm" onclick="load().then(function(){go(\'orders\')})">להזמנות שלי</button><button class="btn sm ghost" onclick="go(\'home\')">לדף הבית</button></div></div>'));
+    call('portalData').then(function(d){ S.data=d; prepare(); }).catch(function(){});
+  }).catch(fail);
+}
+
+/* ---------- הזמנות ---------- */
+function orders(){
+  var os=S.data.orders;
+  var h='<h1>ההזמנות שלי</h1>';
+  if(!os.length) h+='<div class="empty card"><b>עוד אין הזמנות</b>ההזמנות שלכם יופיעו כאן, עם הסטטוס.</div>';
+  h+=os.map(function(o,i){
+    var cls=o.status==='התקבלה'||o.status==='סופית'?'b-ok':o.status==='הזמנת בדיקה'?'b-gray':'b-wait';
+    return '<div class="order"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>'+heDate(o.date)+'</b> <span class="muted small">· '+o.units+' יחידות'+(o.ref?' · '+esc(o.ref):'')+'</span><div class="small muted">'+(o.number?'מספר '+esc(o.number)+' · ':'')+(o.source==='פורטל'?'מהפורטל':o.source==='סוכן'?'דרך הסוכן':'')+'</div></div><span class="badge '+cls+'">'+esc(o.status)+'</span></div>'+
+      '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm ghost" onclick="S.ordersOpen['+i+']=!S.ordersOpen['+i+'];orders()">'+(S.ordersOpen[i]?'הסתר פריטים':'פריטים ('+o.lines.length+')')+'</button>'+(o.lines.some(function(l){return BY_SKU[l.sku];})?'<button class="btn sm" onclick="reorder('+i+')">'+IC.repeat.replace('<svg','<svg width="16" height="16"')+' הזמן שוב</button>':'')+'</div>'+
+      (S.ordersOpen[i]?'<div class="ol">'+o.lines.map(function(l){ var p=BY_SKU[l.sku]; return '<div style="display:flex;justify-content:space-between;padding:3px 0"><span>'+esc((p&&p.model)||l.model||l.sku)+' '+esc((p&&p.size)||l.size||'')+'</span><b>'+l.qty+'</b></div>'; }).join('')+'</div>':'')+'</div>';
+  }).join('');
+  render(shell(h));
+}
+function reorder(i){ var o=S.data.orders[i], c=0; o.lines.forEach(function(l){ if(BY_SKU[l.sku]){ setQty(l.sku,(S.cart[l.sku]||0)+l.qty); c++; } }); toast(c+' פריטים נוספו לסל'); go('cart'); }
+
+/* ---------- חשבון ---------- */
+function account(){
+  var o=document.createElement('div'); o.className='overlay'; o.id='ov'; o.onclick=function(e){ if(e.target===o) o.remove(); };
+  o.innerHTML='<div class="sheet"><div class="grab"></div><div class="sb"><h2 style="margin-top:0">'+esc(S.data.name)+'</h2><p class="muted small" style="margin-top:-6px">מספר לקוח '+esc(S.data.custId)+'</p>'+
+    (S.data.phone?'<button class="btn ghost" onclick="contact()">💬 דברו איתנו בוואטסאפ</button>':'')+
+    '<h2>שינוי סיסמה</h2><label for="po">סיסמה נוכחית</label><input type="password" id="po" dir="ltr"><label for="pn">סיסמה חדשה (לפחות 6 תווים)</label><input type="password" id="pn" dir="ltr">'+
+    '<button class="btn" style="margin-top:14px" onclick="changePass()">שמירת סיסמה</button><button class="btn ghost" style="margin-top:10px" onclick="logout()">יציאה</button></div></div>';
+  document.body.appendChild(o);
+}
+function changePass(){ busy(true); call('portalPassword',{old:$('po').value,pass:$('pn').value}).then(function(r){ busy(false); S.token=r.token; store('cargo_portal_token',r.token); $('ov').remove(); toast('הסיסמה עודכנה'); }).catch(fail); }
+function contact(text){ var p=String(S.data.phone||'').replace(/[^\d]/g,'').replace(/^0/,'972'); window.open('https://wa.me/'+p+'?text='+encodeURIComponent((text||'שלום, כאן '+S.data.name+' מהפורטל')),'_blank'); }
+
+/* ---------- התחלה ---------- */
+(function(){ S.token=store('cargo_portal_token')||''; if(S.token) load(); else login(); })();
+</script>
+<!-- DEMO:START -->
+<script>
+var Demo=(function(){
+  var cats=[['מכנסיים',['מכנס דגמח 6 כיסים','מכנס עבודה סטרץ\'','מכנס סופטשל','מכנס קצר עבודה']],['חולצות',['חולצת פולו פיקה','חולצת עבודה כותנה','טישירט דרייפיט']],['מעילים',['מעיל סופטשל','דובון מבודד','ווסט זוהר']],['בטיחות',['נעל בטיחות S3','כפפות עבודה']]];
+  var sz=['S','M','L','XL','XXL','3XL'], shoes=['40','41','42','43','44','45'];
+  var products=[], n=100;
+  cats.forEach(function(c){ c[1].forEach(function(name,j){ n++; var ss=/נעל/.test(name)?shoes:/כפפות/.test(name)?['M','L','XL']:sz;
+    ss.forEach(function(s){ products.push({sku:'CG'+n+'-'+s,model:name,desc:name+' '+s,size:s,cat:c[0],img:'',link:'https://cargo-new.co.il',about:'בד עמיד, תפרים כפולים, מתאים לעבודה יומיומית.',sale:(n%4===0)}); }); }); });
+  var mine=[{sku:'CG101-L',lastQty:12,lastDate:'2026-11-20',times:4},{sku:'CG101-XL',lastQty:8,lastDate:'2026-11-20',times:4},{sku:'CG101-M',lastQty:4,lastDate:'2026-11-20',times:3},{sku:'CG105-XL',lastQty:20,lastDate:'2026-11-02',times:2},{sku:'CG105-L',lastQty:10,lastDate:'2026-11-02',times:2},{sku:'CG108-L',lastQty:6,lastDate:'2026-10-14',times:1}];
+  var orders=[{id:'SO26001',date:'2026-11-20',units:24,status:'סופית',number:'SO26001',source:'סוכן',lines:[{sku:'CG101-L',qty:12},{sku:'CG101-XL',qty:8},{sku:'CG101-M',qty:4}]},{id:'SO25992',date:'2026-11-02',units:30,status:'סופית',number:'SO25992',source:'פריוריטי',lines:[{sku:'CG105-XL',qty:20},{sku:'CG105-L',qty:10}]}];
+  return {api:function(req){
+    if(req.action==='portalLogin'){ if(String(req.data.user).toLowerCase()==='shayz'&&String(req.data.pass)==='99999') return {ok:true,data:{token:'demo',name:'שי זקרי (בדיקה)'}}; return {ok:false,error:'שם המשתמש או הסיסמה לא נכונים'}; }
+    if(req.token!=='demo') return {ok:false,error:'צריך להתחבר מחדש',relogin:true};
+    if(req.action==='portalData') return {ok:true,data:{name:'שי זקרי (בדיקה)',custId:'99999',test:true,showPrices:false,phone:'0500000000',site:'https://cargo-new.co.il',products:products,mine:mine,orders:orders}};
+    if(req.action==='portalOrder'){ var u=req.data.lines.reduce(function(a,l){return a+l.qty;},0); orders.unshift({id:'W'+Date.now(),date:new Date().toISOString().slice(0,10),units:u,status:'הזמנת בדיקה',ref:req.data.ref,source:'פורטל',lines:req.data.lines}); return {ok:true,data:{id:'W1',units:u,status:'הזמנת בדיקה'}}; }
+    if(req.action==='portalPassword') return {ok:false,error:'בתצוגה לדוגמה אי אפשר לשנות סיסמה'};
+    return {ok:false,error:'?'};
+  }};
+})();
+</script>
+<!-- DEMO:END -->
+</body>
+</html>
