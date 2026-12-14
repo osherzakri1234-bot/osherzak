@@ -383,6 +383,51 @@ function followUpFields(){
   return '<label>משימת המשך</label><input type="text" id="task" placeholder="למשל: לשלוח הצעת מחיר על 50 דגמ&quot;חים">'+
     '<label>מועד מעקב</label><input type="date" id="fu">';
 }
+/* ---------- גבייה ---------- */
+var PAY_METHODS=['כרטיס אשראי במקום','מזומן במקום','תשלום בתאריך','העברה בנקאית'];
+function addDays(n){ var d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function payKind(m,date){
+  if(m==='כרטיס אשראי במקום') return 'אשראי';
+  if(m==='מזומן במקום') return 'מזומן';
+  if(m==='העברה בנקאית') return 'העברה — תשלום לפני אספקה';
+  if(!date) return '';
+  var max=Number((S.lists&&S.lists.cashDays)||3);
+  var days=Math.round((new Date(date+'T12:00:00')-new Date(addDays(0)+'T12:00:00'))/864e5);
+  return days<=max?'נחשב מזומן (עד '+max+' ימים)':'תשלום דחוי ('+days+' ימים)';
+}
+function collectionBox(){
+  S.coll=[];
+  return '<div class="card" style="margin-top:14px"><div class="row"><b class="grow">💰 גבייה</b><span class="muted small">לא חובה · אפשר לפצל</span></div>'+
+    '<div id="collRows"></div>'+
+    '<div class="chips" style="margin-top:8px">'+PAY_METHODS.map(function(m){return '<span class="chip" onclick="addColl(\''+m+'\')">+ '+m+'</span>';}).join('')+'</div>'+
+    '<div id="collSum" class="small" style="margin-top:8px"></div></div>';
+}
+function addColl(m){ S.coll.push({method:m, amount:'', date:m==='תשלום בתאריך'?addDays(3):''}); renderColl(); }
+function delColl(i){ S.coll.splice(i,1); renderColl(); }
+function setColl(i,k,v){ S.coll[i][k]=v; if(k==='date'){ var e=$('ck'+i); if(e) e.textContent=payKind(S.coll[i].method,v); } collSum(); }
+function renderColl(){
+  $('collRows').innerHTML=S.coll.map(function(c,i){
+    return '<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><div class="row"><b class="grow small">'+esc(c.method)+'</b><button class="btn sm ghost" style="padding:2px 10px" onclick="delColl('+i+')">✕</button></div>'+
+      '<div class="row" style="gap:8px;margin-top:6px"><input type="number" inputmode="decimal" min="0" step="0.01" placeholder="סכום ₪" value="'+esc(c.amount)+'" oninput="setColl('+i+',\'amount\',this.value)">'+
+      (c.method==='תשלום בתאריך'?'<input type="date" value="'+esc(c.date)+'" onchange="setColl('+i+',\'date\',this.value)">':'')+'</div>'+
+      '<div class="muted small" id="ck'+i+'" style="margin-top:4px">'+esc(payKind(c.method,c.date))+'</div></div>';
+  }).join('');
+  collSum();
+}
+function collSum(){
+  var t=S.coll.reduce(function(a,c){return a+(Number(c.amount)||0);},0);
+  if($('collSum')) $('collSum').innerHTML=S.coll.length?'סה"כ גבייה: <b>₪'+(Math.round(t*100)/100).toLocaleString()+'</b>':'';
+}
+/* מחזיר את הגבייה לשליחה, או מחרוזת שגיאה */
+function readColl(){
+  var parts=[];
+  for(var i=0;i<(S.coll||[]).length;i++){ var c=S.coll[i], a=Number(c.amount);
+    if(!(a>0)) return 'הקלד סכום ל"'+c.method+'" (או מחק את השורה)';
+    if(c.method==='תשלום בתאריך' && !c.date) return 'בחר תאריך לתשלום';
+    parts.push({method:c.method, amount:a, date:c.date||''}); }
+  return parts.length?{parts:parts}:null;
+}
+
 function showNoOrder(){
   var v=S.activeVisit; S.reason=''; S.sstatus='';
   var statuses=(S.lists.saleStatuses||[]).filter(function(x){return x!=='התקבלה הזמנה';});
@@ -390,7 +435,7 @@ function showNoOrder(){
     '<label>סטטוס מכירה *</label>'+chipGroup('ss',statuses,'sstatus')+
     '<label>סיבה (לא חובה)</label>'+chipGroup('rs',S.reasons,'reason')+
     '<label>סיכום הפגישה (מה נאמר, מה הם צריכים, מתחרים…)</label><textarea id="nn" rows="4"></textarea>'+
-    followUpFields()+
+    followUpFields()+collectionBox()+
     '</div><div class="bottom"><div class="in"><button class="btn" onclick="submitNoOrder()">סיים ביקור</button></div></div>';
   app(html);
 }
@@ -398,8 +443,9 @@ function submitNoOrder(){
   if(!S.sstatus) return toast('בחר סטטוס מכירה');
   var open=['פתוח','נשלחה הצעת מחיר','במשא ומתן'].indexOf(S.sstatus)>-1;
   if(open && !$('fu').value) return toast('לסטטוס פתוח צריך מועד מעקב');
+  var coll=readColl(); if(typeof coll==='string') return toast(coll);
   busy(true);
-  call('finishVisit',{visitId:S.activeVisit['מזהה'], saleStatus:S.sstatus, reason:S.reason, notes:$('nn').value, task:$('task').value, followUp:$('fu').value})
+  call('finishVisit',{visitId:S.activeVisit['מזהה'], saleStatus:S.sstatus, reason:S.reason, notes:$('nn').value, task:$('task').value, followUp:$('fu').value, collection:coll})
     .then(loadData).then(function(){ busy(false); toast('הביקור נשמר'); showHome(); }).catch(fail);
 }
 
@@ -476,14 +522,15 @@ function reviewOrder(){
     '<label>סכום ההזמנה לפני מע"מ (₪)</label><input type="number" inputmode="decimal" id="oamt" value="'+(sum?Math.round(sum):'')+'" placeholder="'+(sum?'':'הקלד סכום')+'">'+
     '<label>הערות להזמנה (משלוח, רקמה/הדפסה, דחיפות…)</label><textarea id="on" rows="3"></textarea>'+
     '<label>סיכום הפגישה</label><textarea id="vn" rows="2"></textarea>'+
-    followUpFields().replace('id="fu"','id="vfu"')+
+    followUpFields().replace('id="fu"','id="vfu"')+collectionBox()+
     '</div><div class="bottom"><div class="in"><button class="btn ghost" style="width:auto" onclick="renderOrder()">עריכה</button><button class="btn ok" onclick="submitOrder()">✅ שלח הזמנה</button></div></div>';
   app(html);
 }
 function submitOrder(){
   var lines=Object.keys(S.cart).map(function(sku){ var p=productBySku(sku), lp=linePrice(sku); return {sku:sku, model:p['דגם'], desc:p['תיאור'], size:p['מידה'], qty:S.cart[sku], price:lp.price, listPrice:lp.list, offer:lp.offer}; });
+  var coll=readColl(); if(typeof coll==='string') return toast(coll);
   busy(true,'שולח הזמנה...');
-  call('finishVisit',{visitId:S.activeVisit['מזהה'], notes:$('vn').value, task:$('task').value, followUp:$('vfu').value, order:{lines:lines, notes:$('on').value, amount:$('oamt').value}})
+  call('finishVisit',{visitId:S.activeVisit['מזהה'], notes:$('vn').value, task:$('task').value, followUp:$('vfu').value, order:{lines:lines, notes:$('on').value, amount:$('oamt').value}, collection:coll})
     .then(function(r){
       var o=r.data.order||{};
       var st=o['סטטוס פריוריטי'];
@@ -568,6 +615,7 @@ function renderDash(){
       kpiBox('במשא ומתן',(D.pipeline.counts['במשא ומתן']||0),'')+
       kpiBox('מעקבים באיחור','<span style="color:'+(D.followUps.filter(function(f){return f.overdue;}).length?'var(--bad)':'inherit')+'">'+D.followUps.filter(function(f){return f.overdue;}).length+'</span>','')+
       kpiBox('לקוחות חדשים',k.newCustomers,delta(k.newCustomers,p.newCustomers))+
+      (D.collections?'<div onclick="showCollections()" style="cursor:pointer">'+kpiBox('💰 גבייה','₪'+D.collections.total.toLocaleString(),delta(D.collections.total,(D.prevCollections||{}).total),D.collections.count+' גביות · לחץ לפירוט ›')+'</div>':'')+
     '</div>';
 
   html+=routeHtml(D);
@@ -682,6 +730,22 @@ function drawMap(){
   pts.forEach(function(p,i){ all.push([p[0],p[1]]); L.circleMarker([p[0],p[1]],{radius:i===pts.length-1?9:6,color:'#26272a',weight:2,fillColor:'#952f33',fillOpacity:1}).bindTooltip(p[2]+(i===pts.length-1?' · אחרון':'')).addTo(map); });
   rp.visits.forEach(function(v){ all.push([+v.lat,+v.lng]); L.circleMarker([+v.lat,+v.lng],{radius:8,color:'#fff',weight:2,fillColor:v.result==='הזמנה'?'#1f9d55':'#d64545',fillOpacity:1}).bindTooltip(v.time+' · '+v.name).addTo(map); });
   if(all.length===1) map.setView(all[0],14); else if(all.length) map.fitBounds(all,{padding:[24,24]});
+}
+function showCollections(){
+  var C=S.dash.collections, D=S.dash;
+  var kinds=Object.keys(C.byKind||{}), methods=Object.keys(C.byMethod||{});
+  var html=header('גבייה','renderDash()')+'<div class="wrap"><h2>💰 גבייה</h2><p class="muted small">'+heDate(D.from)+(D.from!==D.to?' – '+heDate(D.to):'')+'</p>'+
+    '<div class="kpis">'+kpiBox('סה"כ גבייה','₪'+C.total.toLocaleString(),'',C.count+' גביות')+
+      kinds.map(function(k){return kpiBox(esc(k),'₪'+C.byKind[k].toLocaleString(),'');}).join('')+'</div>'+
+    (methods.length?'<div class="card" style="margin-top:12px"><h3 style="margin-top:0">לפי אמצעי תשלום</h3><table class="t">'+methods.map(function(m){return '<tr><td>'+esc(m)+'</td><td><b>₪'+C.byMethod[m].toLocaleString()+'</b></td></tr>';}).join('')+'</table></div>':'')+
+    '<h3>פירוט ('+C.count+')</h3>'+
+    (C.items.length?C.items.map(function(i){
+      return '<div class="card"><div class="row"><div class="grow"><b>'+esc(i.cust)+'</b><div class="muted small">'+heDate(i.date)+' · '+esc(i.time||'')+(i.orderId?' · עם הזמנה':' · בלי הזמנה')+'</div></div><b style="font-size:18px">₪'+i.total.toLocaleString()+'</b></div>'+
+        '<table class="t" style="margin-top:8px">'+i.parts.map(function(p){return '<tr><td>'+esc(p.method)+(p.method==='תשלום בתאריך'?'<div class="muted small">לתאריך '+heDate(p.payDate)+'</div>':'')+'</td><td><b>₪'+p.amount.toLocaleString()+'</b></td><td><span class="badge '+(p.kind==='תשלום דחוי'?'b-warn':p.kind==='מזומן'?'b-ok':'b-blue')+'">'+esc(p.kind)+'</span></td></tr>';}).join('')+'</table>'+
+        (i.notes?'<div class="muted small" style="margin-top:6px">'+esc(i.notes)+'</div>':'')+'</div>';
+    }).join(''):'<p class="muted">אין גבייה בתקופה הזו</p>')+
+    '</div>';
+  app(html); window.scrollTo(0,0);
 }
 function kpiBox(t,v,d,sub){ return '<div class="kpi"><div class="t">'+t+'</div><div class="v">'+v+'</div>'+(d||'')+(sub?'<div class="muted" style="font-size:11px">'+sub+'</div>':'')+'</div>'; }
 function listBox(title,arr){
@@ -799,6 +863,14 @@ var Demo = (function(){
   function lastVisits(){ var m={}; visits.forEach(function(v){ if(!m[v['מזהה לקוח']]||v['תאריך']>m[v['מזהה לקוח']]) m[v['מזהה לקוח']]=v['תאריך']; }); return m; }
   function parse(s){ var p=s.split('-'); return new Date(+p[0],+p[1]-1,+p[2],12); }
 
+  var coll=[];
+  function collections(a,b){
+    var rows=coll.filter(function(r){return r['תאריך']>=a&&r['תאריך']<=b;}), g={}, ord=[], bm={}, bk={}, tot=0;
+    rows.forEach(function(r){ var k=r['מזהה גבייה']; if(!g[k]){ g[k]={id:k,date:r['תאריך'],time:r['שעה'],cust:r['שם לקוח'],orderId:r['מזהה הזמנה'],notes:'',total:0,parts:[]}; ord.push(k); }
+      var a2=Number(r['סכום']); g[k].total+=a2; tot+=a2; g[k].parts.push({method:r['אמצעי תשלום'],amount:a2,payDate:r['תאריך תשלום'],kind:r['סיווג']});
+      bm[r['אמצעי תשלום']]=(bm[r['אמצעי תשלום']]||0)+a2; bk[r['סיווג']]=(bk[r['סיווג']]||0)+a2; });
+    return {count:ord.length,total:Math.round(tot),byMethod:bm,byKind:bk,items:ord.map(function(k){return g[k];}).reverse()};
+  }
   function dashboard(dd){
     var from=dd.from,to=dd.to, days=Math.round((parse(to)-parse(from))/864e5)+1;
     var prevTo=fd(new Date(parse(from)-864e5)), prevFrom=fd(new Date(parse(from)-days*864e5));
@@ -823,7 +895,7 @@ var Demo = (function(){
       return {date:day,rows:rows};
     });
     var ol=os.slice().sort(function(a,b){return (b['תאריך']+b['שעה']).localeCompare(a['תאריך']+a['שעה']);}).slice(0,100).map(function(o){ return Object.assign({},o,{lines:ls.filter(function(l){return l['מזהה הזמנה']===o['מזהה'];})}); });
-    return {from:from,to:to,prevFrom:prevFrom,prevTo:prevTo,kpi:kp(from,to),prev:kp(prevFrom,prevTo),series:series,
+    return {collections:collections(from,to),prevCollections:collections(prevFrom,prevTo),from:from,to:to,prevFrom:prevFrom,prevTo:prevTo,kpi:kp(from,to),prev:kp(prevFrom,prevTo),series:series,
       topCustomers:gs(os,function(o){return o['שם לקוח'];},function(o){return o['יחידות'];}).slice(0,10),
       topProducts:gs(ls,function(l){return l['דגם'];},function(l){return l['כמות'];}).slice(0,10),
       topSizes:gs(ls,function(l){return l['מידה'];},function(l){return l['כמות'];}).slice(0,12),
@@ -856,11 +928,13 @@ var Demo = (function(){
         var v={'מזהה':'V'+(id++),'תאריך':today(),'מזהה לקוח':d.custId,'שם לקוח':d.custName,'סוג פעילות':d.type||'ביקור לקוח','מתוכנן':d.planned?'כן':'לא','צק-אין':now(),lat:d.lat||'',lng:d.lng||'','מרחק מהלקוח (מ)':d.lat?12:'','צק-אאוט':'','תוצאה':'בביקור','סיבה':'','הערות':'','מזהה הזמנה':''};
         visits.push(v); return {ok:true,data:v};
       case 'finishVisit':
-        var vv=visits.filter(function(x){return x['מזהה']===d.visitId;})[0]; var o=null;
+        var vv=visits.filter(function(x){return x['מזהה']===d.visitId;})[0]; var o=null, cl=null;
         if(d.order){ o={'מזהה':'O'+(id++),'תאריך':today(),'שעה':now().slice(11),'מזהה לקוח':vv['מזהה לקוח'],'שם לקוח':vv['שם לקוח'],'שורות':d.order.lines.length,'יחידות':d.order.lines.reduce(function(s,l){return s+l.qty;},0),'סכום משוער':d.order.amount!==''&&d.order.amount!==undefined?Number(d.order.amount):d.order.lines.reduce(function(s,l){return s+l.qty*l.price;},0),'אזור':(customers.filter(function(c){return c['מזהה']===vv['מזהה לקוח'];})[0]||{})['אזור'],'הערות':d.order.notes,'סטטוס פריוריטי':'נשלח','מספר בפריוריטי':'SO2'+(500000+id),'שגיאה':''};
           orders.push(o); d.order.lines.forEach(function(l){ lines.push({'מזהה הזמנה':o['מזהה'],'תאריך':today(),'מקט':l.sku,'דגם':l.model,'תיאור':l.desc,'מידה':l.size,'כמות':l.qty,'מחיר':l.price,'מחיר מחירון':l.listPrice||'','מחיר מוצע':l.offer||''}); }); }
         vv['צק-אאוט']=now(); vv['תוצאה']=o?'הזמנה':'ללא הזמנה'; vv['סיבה']=o?'':d.reason; vv['הערות']=d.notes; vv['סטטוס מכירה']=o?'התקבלה הזמנה':d.saleStatus; vv['משימת המשך']=d.task||''; vv['חזרה בתאריך']=d.followUp||''; vv['מזהה הזמנה']=o?o['מזהה']:'';
-        return {ok:true,data:{order:o}};
+        if(d.collection&&d.collection.parts){ var gid='G'+(id++); cl=d.collection.parts.map(function(x){ var r={'מזהה גבייה':gid,'תאריך':today(),'שעה':now().slice(11),'מזהה לקוח':vv['מזהה לקוח'],'שם לקוח':vv['שם לקוח'],'מזהה הזמנה':o?o['מזהה']:'','אמצעי תשלום':x.method,'סכום':x.amount,'תאריך תשלום':x.date||today()};
+          r['סיווג']=x.method==='כרטיס אשראי במקום'?'אשראי':x.method==='מזומן במקום'?'מזומן':x.method==='העברה בנקאית'?'העברה (לפני אספקה)':(Math.round((parse(x.date)-parse(today()))/864e5)<=3?'מזומן':'תשלום דחוי'); coll.push(r); return r; }); }
+        return {ok:true,data:{order:o,collection:cl}};
       case 'addCustomer':
         var c={'מזהה':'NEW'+(id++),'שם':d.name,'סוג עסק':d.type,'סוג לקוח':d.stage,'אזור':d.region,'תפקיד איש קשר':d.role,'דוא"ל':d.email,'עיר':d.city,'כתובת':d.address,'טלפון':d.phone,'איש קשר':d.contact,'סטטוס':'חדש - לפתוח בפריוריטי',lat:d.lat||'',lng:d.lng||''};
         customers.push(c); return {ok:true,data:c};
