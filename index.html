@@ -387,13 +387,12 @@ function followUpFields(){
 var PAY_METHODS=['כרטיס אשראי במקום','מזומן במקום','תשלום בתאריך','העברה בנקאית'];
 function addDays(n){ var d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 function payKind(m,date){
-  if(m==='כרטיס אשראי במקום') return 'אשראי';
-  if(m==='מזומן במקום') return 'מזומן';
   if(m==='העברה בנקאית') return 'העברה — תשלום לפני אספקה';
+  if(m!=='תשלום בתאריך') return 'שולם במקום';
   if(!date) return '';
   var max=Number((S.lists&&S.lists.cashDays)||3);
   var days=Math.round((new Date(date+'T12:00:00')-new Date(addDays(0)+'T12:00:00'))/864e5);
-  return days<=max?'נחשב מזומן (עד '+max+' ימים)':'תשלום דחוי ('+days+' ימים)';
+  return days<=max?'נחשב כשולם במקום (עד '+max+' ימים)':'תשלום בתאריך ('+days+' ימים קדימה)';
 }
 function collectionBox(){
   S.coll=[];
@@ -741,7 +740,7 @@ function showCollections(){
     '<h3>פירוט ('+C.count+')</h3>'+
     (C.items.length?C.items.map(function(i){
       return '<div class="card"><div class="row"><div class="grow"><b>'+esc(i.cust)+'</b><div class="muted small">'+heDate(i.date)+' · '+esc(i.time||'')+(i.orderId?' · עם הזמנה':' · בלי הזמנה')+'</div></div><b style="font-size:18px">₪'+i.total.toLocaleString()+'</b></div>'+
-        '<table class="t" style="margin-top:8px">'+i.parts.map(function(p){return '<tr><td>'+esc(p.method)+(p.method==='תשלום בתאריך'?'<div class="muted small">לתאריך '+heDate(p.payDate)+'</div>':'')+'</td><td><b>₪'+p.amount.toLocaleString()+'</b></td><td><span class="badge '+(p.kind==='תשלום דחוי'?'b-warn':p.kind==='מזומן'?'b-ok':'b-blue')+'">'+esc(p.kind)+'</span></td></tr>';}).join('')+'</table>'+
+        '<table class="t" style="margin-top:8px">'+i.parts.map(function(p){return '<tr><td>'+esc(p.method)+(p.method==='תשלום בתאריך'?'<div class="muted small">לתאריך '+heDate(p.payDate)+'</div>':'')+'</td><td><b>₪'+p.amount.toLocaleString()+'</b></td><td><span class="badge '+(p.kind==='תשלום בתאריך'?'b-warn':p.kind==='שולם במקום'?'b-ok':'b-blue')+'">'+esc(p.kind)+'</span></td></tr>';}).join('')+'</table>'+
         (i.notes?'<div class="muted small" style="margin-top:6px">'+esc(i.notes)+'</div>':'')+'</div>';
     }).join(''):'<p class="muted">אין גבייה בתקופה הזו</p>')+
     '</div>';
@@ -933,7 +932,7 @@ var Demo = (function(){
           orders.push(o); d.order.lines.forEach(function(l){ lines.push({'מזהה הזמנה':o['מזהה'],'תאריך':today(),'מקט':l.sku,'דגם':l.model,'תיאור':l.desc,'מידה':l.size,'כמות':l.qty,'מחיר':l.price,'מחיר מחירון':l.listPrice||'','מחיר מוצע':l.offer||''}); }); }
         vv['צק-אאוט']=now(); vv['תוצאה']=o?'הזמנה':'ללא הזמנה'; vv['סיבה']=o?'':d.reason; vv['הערות']=d.notes; vv['סטטוס מכירה']=o?'התקבלה הזמנה':d.saleStatus; vv['משימת המשך']=d.task||''; vv['חזרה בתאריך']=d.followUp||''; vv['מזהה הזמנה']=o?o['מזהה']:'';
         if(d.collection&&d.collection.parts){ var gid='G'+(id++); cl=d.collection.parts.map(function(x){ var r={'מזהה גבייה':gid,'תאריך':today(),'שעה':now().slice(11),'מזהה לקוח':vv['מזהה לקוח'],'שם לקוח':vv['שם לקוח'],'מזהה הזמנה':o?o['מזהה']:'','אמצעי תשלום':x.method,'סכום':x.amount,'תאריך תשלום':x.date||today()};
-          r['סיווג']=x.method==='כרטיס אשראי במקום'?'אשראי':x.method==='מזומן במקום'?'מזומן':x.method==='העברה בנקאית'?'העברה (לפני אספקה)':(Math.round((parse(x.date)-parse(today()))/864e5)<=3?'מזומן':'תשלום דחוי'); coll.push(r); return r; }); }
+          r['סיווג']=x.method==='העברה בנקאית'?'העברה (לפני אספקה)':x.method!=='תשלום בתאריך'?'שולם במקום':(Math.round((parse(x.date)-parse(today()))/864e5)<=3?'שולם במקום':'תשלום בתאריך'); coll.push(r); return r; }); }
         return {ok:true,data:{order:o,collection:cl}};
       case 'addCustomer':
         var c={'מזהה':'NEW'+(id++),'שם':d.name,'סוג עסק':d.type,'סוג לקוח':d.stage,'אזור':d.region,'תפקיד איש קשר':d.role,'דוא"ל':d.email,'עיר':d.city,'כתובת':d.address,'טלפון':d.phone,'איש קשר':d.contact,'סטטוס':'חדש - לפתוח בפריוריטי',lat:d.lat||'',lng:d.lng||''};
