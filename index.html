@@ -186,6 +186,7 @@ function reportError(kind,msg,detail){
 window.addEventListener('error',function(e){
   var t=e.target;
   if(t&&t!==window&&t.tagName){ var u=t.src||t.href||''; if(/^(SCRIPT|LINK)$/.test(t.tagName)&&!/vendor\//.test(u)) reportError('קובץ לא נטען',u); return; }
+  if(!e.message||/^Script error\.?$/i.test(e.message)) return; // שגיאה מקובץ חיצוני בלי פרטים — לא שימושי
   reportError('שגיאת קוד',e.message,(e.filename||'')+':'+(e.lineno||'')+':'+(e.colno||'')+'\n'+((e.error&&e.error.stack)||''));
 },true);
 window.addEventListener('unhandledrejection',function(e){ var r=e.reason||{}; reportError('שגיאת קוד',r.message||String(r),r.stack||''); });
@@ -602,7 +603,7 @@ function groupProducts(){
   var byName={}; Object.keys(g).forEach(function(k){ (byName[g[k].model]=byName[g[k].model]||[]).push(g[k]); });
   Object.keys(byName).forEach(function(n){ var L=byName[n]; if(L.length<2) return;
     var mins=L.map(function(f){ return sizeRank(f.sizes[0]); }), lo=Math.min.apply(null,mins);
-    var ks=L.map(function(f,i){ return /קינג|king/i.test(f.text)||(mins[i]>lo&&mins[i]>=sizeRank('3XL')); }), anyKs=ks.indexOf(true)>=0;
+    var ks=L.map(function(f,i){ return /קינג|king/i.test(f.text)||(mins[i]>lo&&mins[i]>=sizeRank('3XL')&&mins[i]<100); }), anyKs=ks.indexOf(true)>=0;
     L.forEach(function(f,i){ f.tag=ks[i]?'קינג סייז':(anyKs?'מידות רגילות':'מק"ט '+f.fam); f.text+=' '+f.tag.toLowerCase(); }); });
   S._gp=g; S._gpSrc=S.d.products;
   return g;

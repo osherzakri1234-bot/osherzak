@@ -352,6 +352,7 @@ function reportError(kind,msg,detail){
 window.addEventListener('error',function(e){
   var t=e.target;
   if(t&&t!==window&&t.tagName){ var u=t.src||t.href||''; if(/^(SCRIPT|LINK)$/.test(t.tagName)&&!/vendor\//.test(u)) reportError('קובץ לא נטען',u); return; }
+  if(!e.message||/^Script error\.?$/i.test(e.message)) return; // שגיאה מקובץ חיצוני בלי פרטים — לא שימושי
   reportError('שגיאת קוד',e.message,(e.filename||'')+':'+(e.lineno||'')+':'+(e.colno||'')+'\n'+((e.error&&e.error.stack)||''));
 },true);
 window.addEventListener('unhandledrejection',function(e){ var r=e.reason||{}; reportError('שגיאת קוד',r.message||String(r),r.stack||''); });
