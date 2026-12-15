@@ -83,6 +83,19 @@ label{font-size:13px;color:var(--muted);font-weight:600;display:block;margin:10p
 .cl3{width:190px;height:auto;overflow:visible}.cl3 *{transform-box:view-box}.cl3 .c3-move{animation:c3M 3.6s cubic-bezier(.6,0,.25,1) infinite}@keyframes c3M{0%,30%{transform:translateX(168px)}60%,100%{transform:translateX(0)}}.cl3 .c3-c{transform-origin:39px 37px;animation:c3In 3.6s ease-out infinite}@keyframes c3In{0%{transform:scale(.55);opacity:0}12%,100%{transform:scale(1);opacity:1}}.cl3 .c3-t{transform-origin:8px 35px;animation:c3T 3.6s cubic-bezier(.5,0,.3,1) infinite}@keyframes c3T{0%,12%{transform:rotate(0)}28%,44%{transform:rotate(-20deg)}60%,100%{transform:rotate(0)}}.cl3 .c3-b{transform-origin:8px 35px;animation:c3B 3.6s cubic-bezier(.5,0,.3,1) infinite}@keyframes c3B{0%,12%{transform:rotate(0)}28%,44%{transform:rotate(20deg)}60%,100%{transform:rotate(0)}}.cl3 .c3-rev{transform-origin:74px 0;animation:c3R 3.6s cubic-bezier(.6,0,.25,1) infinite}@keyframes c3R{0%,30%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}.cl3 .c3-slog{transform-origin:414px 0;animation:c3S 3.6s cubic-bezier(.4,0,.2,1) infinite}@keyframes c3S{0%,62%{transform:scaleX(0)}80%,100%{transform:scaleX(1)}}.cl3 .c3-all{animation:c3F 3.6s linear infinite}@keyframes c3F{0%,90%{opacity:1}98%,100%{opacity:0}}@media (prefers-reduced-motion:reduce){.cl3 *{animation:none!important}.cl3 .c3-rev,.cl3 .c3-slog{transform:none}}
 .spin{width:34px;height:34px;border:4px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:s 0.8s linear infinite;margin-left:10px}
 @keyframes s{to{transform:rotate(360deg)}}
+.lx{min-height:100vh;display:flex;flex-direction:column;background:#f4f3f1}
+.lx .hero{position:relative;height:38vh;min-height:220px;background:#2b1d1e url('https://cargo-new.co.il/wp-content/uploads/2018/10/shutterstock_531848701.jpg') center 30%/cover}
+.lx .hero::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(30,12,14,.25),rgba(30,12,14,.65))}
+.lx .hero p{position:absolute;z-index:1;bottom:58px;right:0;left:0;text-align:center;color:#fff;font-weight:800;font-size:15px;letter-spacing:.01em;margin:0;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.lx .card2{position:relative;z-index:2;width:calc(100% - 32px);max-width:400px;margin:-42px auto 30px;background:#fff;border-radius:22px;box-shadow:0 18px 50px -20px rgba(60,20,20,.45);padding:22px 22px 24px;text-align:right}
+.lx .ani{display:flex;justify-content:center;margin:0 0 6px}.lx .ani .cl3{width:230px}
+.lx .sub2{text-align:center;color:var(--gray);font-weight:700;font-size:14px;margin:0 0 18px}
+.lx label{display:block;font-size:13px;font-weight:700;color:var(--gray);margin:12px 0 5px}
+.lx input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:17px;background:#fff;text-align:right}
+.lx input:focus{outline:none;border-color:#952f33;box-shadow:0 0 0 3px rgba(149,47,51,.12)}
+.lx .go{margin-top:18px;width:100%;padding:14px;border:0;border-radius:12px;background:#952f33;color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+.lx .err{color:#c0392b;font-size:14px;text-align:center;margin:12px 0 0}
+.lx .hint{color:var(--gray);font-size:12.5px;text-align:center;margin:14px 0 0}
 .login{max-width:360px;margin:11vh auto;text-align:center;padding:0 20px}
 .login .brandlogo{width:240px;max-width:80%;height:auto;display:block;margin:0 auto 8px}
 .login .sub{color:var(--gray);font-weight:700;font-size:14px;margin:0 0 26px}
@@ -167,15 +180,15 @@ var LOGO_FULL='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZ4AAAByCAMAAABUU0d
 var LOGO_WORD='data:image/png;base64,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';
 /* ---------- כניסה ---------- */
 function showLogin(msg,user){
-  app('<div class="login"><img class="brandlogo" src="'+LOGO_FULL+'" alt="CARGO"><p class="sub">כניסה ללקוחות ולצוות</p>'+
-      '<label class="muted small" for="lu" style="display:block;text-align:right;margin-bottom:4px">שם משתמש, מייל או טלפון</label>'+
-      '<input id="lu" class="pin" style="letter-spacing:0;font-size:17px" type="text" autocomplete="username" dir="ltr" value="'+esc(user||'')+'">'+
-      '<label class="muted small" for="pin" style="display:block;text-align:right;margin:12px 0 4px">סיסמה</label>'+
-      '<input id="pin" class="pin" type="password" autocomplete="current-password" dir="ltr">'+
-      '<div style="height:14px"></div><button class="btn acc" onclick="doLogin()">כניסה</button>'+
-      (msg?'<p class="small" style="color:var(--bad);margin-top:12px">'+esc(msg)+'</p>':'')+
-      (IS_DEMO?'<p class="muted small" style="margin-top:20px">תצוגה לדוגמה: סוכן <b>efi / 1234</b> · בעלים <b>owner / 9999</b> · לקוח <b>shayz / 99999</b></p>':'')+
-      '</div>');
+  app('<div class="lx"><div class="hero"><p>ביגוד עבודה · 40 שנות ניסיון</p></div><div class="card2">'+
+      '<div class="ani">'+LOADER.replace(/id="c3a"/,'id="c3aL"').replace(/url\(#c3a\)/,'url(#c3aL)').replace(/id="c3s"/,'id="c3sL"').replace(/url\(#c3s\)/,'url(#c3sL)')+'</div>'+
+      '<p class="sub2">כניסה ללקוחות ולצוות</p>'+
+      '<label for="lu">שם משתמש, מייל או טלפון</label><input id="lu" type="text" autocomplete="username" dir="ltr" value="'+esc(user||'')+'">'+
+      '<label for="pin">סיסמה</label><input id="pin" type="password" autocomplete="current-password" dir="ltr">'+
+      '<button class="go" onclick="doLogin()">כניסה</button>'+
+      (msg?'<p class="err" role="alert">'+esc(msg)+'</p>':'')+
+      '<p class="hint">'+(IS_DEMO?'תצוגה לדוגמה: סוכן <b>efi / 1234</b> · בעלים <b>owner / 9999</b> · לקוח <b>shayz / 99999</b>':'לקוחות: הסיסמה בכניסה הראשונה היא מספר הלקוח (מופיע בחשבונית)')+'</p>'+
+      '</div></div>');
   var u=$('lu'), p=$('pin'); (user?p:u).focus();
   [u,p].forEach(function(x){ x.addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); }); });
 }
@@ -260,6 +273,7 @@ function showHome(){
         '<span class="badge '+st.cls+'">'+st.txt+'</span></div>';
     });
   }
+  html+=hotHtml(d.hot,true);
   var extra=(d.visits||[]).filter(function(v){ return !d.plan.some(function(p){return String(p['מזהה לקוח'])===String(v['מזהה לקוח']);}); });
   if(extra.length){
     html+='<h3>ביקורים לא מתוכננים</h3>';
@@ -690,7 +704,7 @@ function renderDash(){
       (D.collections?'<div onclick="showCollections()" style="cursor:pointer">'+kpiBox('💰 גבייה','₪'+D.collections.total.toLocaleString(),delta(D.collections.total,(D.prevCollections||{}).total),D.collections.count+' גביות · לחץ לפירוט ›')+'</div>':'')+
     '</div>';
 
-  html+=paymentsHtml(D)+decliningHtml(D);
+  html+=hotHtml(D.hot,false)+paymentsHtml(D)+decliningHtml(D);
   html+=routeHtml(D);
   html+=groupsHtml(D);
   if(D.series.length>1) html+='<div class="card" style="margin-top:12px"><h3 style="margin-top:0">פעילות לפי יום</h3><div style="position:relative;height:240px"><canvas id="ch1"></canvas></div></div>';
@@ -816,6 +830,13 @@ function paymentsHtml(D){
     (later.length?'<p class="muted small" style="margin-top:10px">ועוד '+later.length+' תשלומים מאוחרים יותר — ₪'+Math.round(sum(later)).toLocaleString()+'</p>':'')+'</div>';
 }
 function markPaid(id){ busy(true); call('markPaid',{id:id}).then(function(){ toast('סומן כהתקבל'); showDashboard(); }).catch(fail); }
+function hotHtml(L,agent){
+  L=L||[]; if(!L.length) return '';
+  return '<div class="card" style="margin-top:12px;border:2px solid #f0c9a8"><h3 style="margin-top:0">🔥 '+(agent?'רשימה חמה — ':'')+'לחצו על מייל המבצעים השבוע ('+L.length+')</h3><p class="muted small" style="margin-top:0">'+(agent?'לקוחות שהתעניינו במבצעים — שווה להתקשר או לקפוץ':'לקוחות שפתחו את הקישור במייל המבצעים ב-7 הימים האחרונים')+'</p>'+
+    L.slice(0,15).map(function(x){ var c=custById(x.id)||{}; var tel=c['טלפון']?String(c['טלפון']).replace(/[^\d+]/g,''):'';
+      return '<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div class="grow"><b>'+esc(x.name||c['שם']||x.id)+'</b><div class="muted small">'+x.clicks+' לחיצות · אחרונה '+esc(String(x.last).slice(5,16))+(c['עיר']?' · '+esc(c['עיר']):'')+'</div></div>'+
+        (tel?'<a class="btn sm ghost" href="tel:'+esc(tel)+'">📞 '+esc(c['טלפון'])+'</a>':'')+'</div>'; }).join('')+'</div>';
+}
 function decliningHtml(D){
   var L=D.declining||[]; if(!L.length) return '';
   return '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">📉 לקוחות בירידה ('+L.length+')</h3><p class="muted small" style="margin-top:0">לקוח קבוע (3+ הזמנות בשנה) שלא הזמין 30 יום, או שקנה ב-30 הימים האחרונים פחות מהממוצע החודשי.</p>'+
@@ -1018,6 +1039,7 @@ var Demo = (function(){
       route:{date:to,pings:pings.filter(function(p){return p['תאריך']===to;}),visits:visits.filter(function(v){return v['תאריך']===to&&v.lat;}).map(function(v){return {name:v['שם לקוח'],time:v['צק-אין'].slice(11,16),result:v['תוצאה'],lat:v.lat,lng:v.lng};})}};
   }
 
+  function demoHot(){ return customers.slice(2,6).map(function(c,i){ return {id:c['מזהה'],name:c['שם'],clicks:4-i,last:today()+' '+(9+i)+':1'+i}; }); }
   return { api:function(req){
     var d=req.data;
     if(req.action==='portalLogin'){ var u=String(d.user).toLowerCase(), pw=String(d.pass);
@@ -1033,7 +1055,7 @@ var Demo = (function(){
         var lv=lastVisits(); customers.forEach(function(c){ c._last=lv[c['מזהה']]||''; });
         return {ok:true,data:{today:today(),followUps:followUps(),customers:customers,products:products,
           plan:plan.filter(function(p){return p['תאריך']===today();}).sort(function(a,b){return a['סדר']-b['סדר'];}),
-          visits:visits.filter(function(v){return v['תאריך']===today();}),orders:orders.filter(function(o){return o['תאריך']===today();}),insights:demoInsights(),openPayments:demoPays()}};
+          visits:visits.filter(function(v){return v['תאריך']===today();}),orders:orders.filter(function(o){return o['תאריך']===today();}),insights:demoInsights(),openPayments:demoPays(),hot:demoHot()}};
       case 'savePlan':
         plan=plan.filter(function(p){return p['תאריך']!==today();});
         d.stops.forEach(function(s,i){ plan.push({'מזהה':'P'+(id++),'תאריך':today(),'סדר':i+1,'מזהה לקוח':s.custId,'שם לקוח':s.custName,'שעה מתוכננת':s.time,'מטרה':s.purpose}); });
@@ -1053,7 +1075,7 @@ var Demo = (function(){
       case 'addCustomer':
         var c={'מזהה':'NEW'+(id++),'שם':d.name,'סוג עסק':d.type,'סוג לקוח':d.stage,'אזור':d.region,'תפקיד איש קשר':d.role,'דוא"ל':d.email,'עיר':d.city,'כתובת':d.address,'טלפון':d.phone,'איש קשר':d.contact,'סטטוס':'חדש - לפתוח בפריוריטי',lat:d.lat||'',lng:d.lng||''};
         customers.push(c); return {ok:true,data:c};
-      case 'dashboard': if(role!=='admin') return {ok:false,error:'אין הרשאה'}; return {ok:true,data:dashboard(d)};
+      case 'dashboard': if(role!=='admin') return {ok:false,error:'אין הרשאה'}; var dbd=dashboard(d); dbd.hot=demoHot(); return {ok:true,data:dbd};
       case 'resendOrder': return {ok:true,data:{status:'נשלח'}};
       case 'markPaid': coll.forEach(function(r){ if(r['מזהה']===d.id) r['התקבל']='כן'; }); return {ok:true,data:{ok:true}};
       case 'syncPriority': return {ok:true,data:{customers:customers.length,products:products.length}};

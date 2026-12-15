@@ -112,6 +112,19 @@ input:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0
 .nav button.on{color:var(--brand)}
 .nav .dot{position:absolute;top:2px;left:calc(50% - 22px);background:var(--brand);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;padding:0 5px;display:flex;align-items:center;justify-content:center}
 /* login */
+.lx{min-height:100vh;display:flex;flex-direction:column;background:#f4f3f1}
+.lx .hero{position:relative;height:38vh;min-height:220px;background:#2b1d1e url('https://cargo-new.co.il/wp-content/uploads/2018/10/shutterstock_531848701.jpg') center 30%/cover}
+.lx .hero::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(30,12,14,.25),rgba(30,12,14,.65))}
+.lx .hero p{position:absolute;z-index:1;bottom:58px;right:0;left:0;text-align:center;color:#fff;font-weight:800;font-size:15px;letter-spacing:.01em;margin:0;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.lx .card2{position:relative;z-index:2;width:calc(100% - 32px);max-width:400px;margin:-42px auto 30px;background:#fff;border-radius:22px;box-shadow:0 18px 50px -20px rgba(60,20,20,.45);padding:22px 22px 24px;text-align:right}
+.lx .ani{display:flex;justify-content:center;margin:0 0 6px}.lx .ani .cl3{width:230px}
+.lx .sub2{text-align:center;color:var(--gray);font-weight:700;font-size:14px;margin:0 0 18px}
+.lx label{display:block;font-size:13px;font-weight:700;color:var(--gray);margin:12px 0 5px}
+.lx input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:17px;background:#fff;text-align:right}
+.lx input:focus{outline:none;border-color:#952f33;box-shadow:0 0 0 3px rgba(149,47,51,.12)}
+.lx .go{margin-top:18px;width:100%;padding:14px;border:0;border-radius:12px;background:#952f33;color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+.lx .err{color:#c0392b;font-size:14px;text-align:center;margin:12px 0 0}
+.lx .hint{color:var(--gray);font-size:12.5px;text-align:center;margin:14px 0 0}
 .login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 80% 0%,#fbeeee 0,transparent 55%),var(--bg)}
 .login .box{width:100%;max-width:380px}
 .login svg.lg{width:250px;max-width:80%;height:auto;display:block;margin:0 auto 6px}
@@ -195,7 +208,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0
 .shelfA .bk .cv{aspect-ratio:1.41/1;border-radius:4px 10px 10px 4px;background:#ddd center/cover;box-shadow:inset 6px 0 10px -6px rgba(0,0,0,.45),0 14px 18px -12px rgba(0,0,0,.55);transform:perspective(700px) rotateY(-8deg);transform-origin:right center;transition:transform .25s}
 .shelfA .bk:hover .cv{transform:perspective(700px) rotateY(0) translateY(-4px)}
 .shelfA .plank{height:14px;border-radius:3px;background:linear-gradient(#6b4a33,#4b3222);box-shadow:0 8px 14px -6px rgba(0,0,0,.4);margin-top:-2px}
-.shelfA b{display:block;margin-top:10px;font-size:15px}.shelfA span{font-size:12.5px;color:var(--gray)}
+.shelfA b{display:block;margin-top:10px;font-size:15px}
+@media(max-width:700px){ .shelfA .bk{width:150px} .shelfA b{font-size:13.5px} .shelfA .row{gap:14px} }.shelfA span{font-size:12.5px;color:var(--gray)}
 /* אפשרות B: רשימה עם כריכה בצד */
 .listB{display:flex;flex-direction:column;gap:14px;margin-top:18px}
 .listB .it{display:grid;grid-template-columns:260px minmax(0,1fr);background:#fff;border:1px solid #e4e4e7;border-radius:14px;overflow:hidden}
@@ -220,6 +234,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0
 .cbell .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .cbell input{width:84px;padding:9px;border:1.5px solid var(--line);border-radius:10px;font-weight:800;font-size:16px;text-align:center}
 .cbell svg{width:100%;height:40px;display:block;margin-top:8px}
+/* account toggle */
+.tgl{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:12px;margin:12px 0 4px;cursor:pointer}
+.tgl input{width:22px;height:22px;margin-top:2px;accent-color:#952f33;flex:0 0 auto}
 /* catalog reader */
 .crtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .crtop h1{margin:0;font-size:20px;flex:1;min-width:150px}
@@ -363,12 +380,13 @@ function searchGo(){ if(S.q.trim().length>=2){ S.view='catalog'; S.cat=''; catal
 
 /* ---------- כניסה ---------- */
 function login(msg,user){
-  render('<div class="login"><div class="box">'+LOGO_FULL.replace('<svg','<svg class="lg"')+'<p class="sub">פורטל הזמנות ללקוחות עסקיים</p>'+
-    '<div class="card" style="padding:18px"><label for="lu">שם משתמש, מייל או טלפון</label><input type="text" id="lu" autocomplete="username" inputmode="email" dir="ltr" style="text-align:right" value="'+esc(user||'')+'">'+
-    '<label for="lp">סיסמה</label><input type="password" id="lp" autocomplete="current-password" dir="ltr" style="text-align:right" onkeydown="if(event.key===\'Enter\')doLogin()">'+
-    '<p class="muted small" style="margin:6px 0 16px">בכניסה הראשונה: הסיסמה היא מספר הלקוח שלכם אצלנו (מופיע בחשבונית).</p>'+
-    '<button class="btn" onclick="doLogin()">כניסה</button>'+(msg?'<p class="small" style="color:var(--bad);text-align:center;margin-bottom:0">'+esc(msg)+'</p>':'')+'</div>'+
-    (IS_DEMO?'<p class="muted small" style="text-align:center">תצוגה לדוגמה: shayz / 99999</p>':'')+'</div></div>');
+  render('<div class="lx"><div class="hero"><p>פורטל הזמנות ללקוחות עסקיים</p></div><div class="card2">'+
+    '<div class="ani">'+LOADER.replace(/id="c3a"/,'id="c3aL"').replace(/url\(#c3a\)/,'url(#c3aL)').replace(/id="c3s"/,'id="c3sL"').replace(/url\(#c3s\)/,'url(#c3sL)')+'</div>'+
+    '<p class="sub2">כניסה ללקוחות ולצוות</p>'+
+    '<label for="lu">שם משתמש, מייל או טלפון</label><input type="text" id="lu" autocomplete="username" inputmode="email" dir="ltr" value="'+esc(user||'')+'">'+
+    '<label for="lp">סיסמה</label><input type="password" id="lp" autocomplete="current-password" dir="ltr" onkeydown="if(event.key===\'Enter\')doLogin()">'+
+    '<button class="go" onclick="doLogin()">כניסה</button>'+(msg?'<p class="err" role="alert">'+esc(msg)+'</p>':'')+
+    '<p class="hint">'+(IS_DEMO?'תצוגה לדוגמה: shayz / 99999':'בכניסה הראשונה: הסיסמה היא מספר הלקוח שלכם אצלנו (מופיע בחשבונית).')+'</p></div></div>');
 }
 function doLogin(){
   var u=$('lu').value.trim(), p=$('lp').value.trim(); if(!u||!p) return toast('מלאו מייל/טלפון וסיסמה');
@@ -572,7 +590,7 @@ function catItems(){ return CAT_ORDER.map(catByKey).filter(Boolean).concat(CATAL
 function catCover(x){ return x.coverData||catImg(x.key,1); }
 function catTop(){ return '<h1 style="margin:0">קטלוגים</h1><p class="catintro">כל הקטלוגים של CARGO במקום אחד. מדפדפים, מזמינים ישר מהעמוד לפי צבע ומידה, ומורידים PDF.</p>'+catSearchHtml('cq','','חיפוש בכל הקטלוגים — שם פריט או מק"ט'); }
 function catChips(x,max){ var seen={}; return (CATALOGS.pages[x.key]||[]).filter(function(p){ if(!p[1]||seen[p[1]]) return false; seen[p[1]]=1; return true; }).slice(0,max).map(function(p){ return '<button onclick="openCat(\''+x.key+'\','+p[0]+')">'+esc(p[1])+'</button>'; }).join(''); }
-var CAT_STYLE='site';
+var CAT_STYLE='shelf';
 function catalogs(){
   if(CAT_STYLE==='shelf'){ var all=catItems(), rows=[all.slice(0,4),all.slice(4)];
     return render(shell(catTop()+'<div class="shelfA">'+rows.map(function(r){ return '<div><div class="row">'+r.map(function(x){ return '<button class="bk" onclick="openCat(\''+x.key+'\')"><div class="cv" style="background-image:url(\''+catCover(x)+'\')"></div><b>'+esc(CAT_TITLE[x.key]||x.title)+'</b><span>'+(x.products||0)+' פריטים · '+x.pages+' עמודים</span></button>'; }).join('')+'</div><div class="plank"></div></div>'; }).join('')+'</div>')); }
@@ -767,10 +785,12 @@ function account(){
   var o=document.createElement('div'); o.className='overlay'; o.id='ov'; o.onclick=function(e){ if(e.target===o) o.remove(); };
   o.innerHTML='<div class="sheet"><div class="grab"></div><div class="sb"><h2 style="margin-top:0">'+esc(S.data.name)+'</h2><p class="muted small" style="margin-top:-6px">מספר לקוח '+esc(S.data.custId)+'</p>'+
     (S.data.phone?'<button class="btn ghost" onclick="contact()">💬 דברו איתנו בוואטסאפ</button>':'')+
+    '<label class="tgl"><input type="checkbox" id="sm"'+(S.data.salesMail!==false?' checked':'')+' onchange="setSales(this.checked)"><span><b>לקבל את מייל המבצעים השבועי</b><br><span class="muted small">פעם בשבוע: הפריטים שבמבצע באתר</span></span></label>'+
     '<h2>שינוי סיסמה</h2><label for="po">סיסמה נוכחית</label><input type="password" id="po" dir="ltr"><label for="pn">סיסמה חדשה (לפחות 6 תווים)</label><input type="password" id="pn" dir="ltr">'+
     '<button class="btn" style="margin-top:14px" onclick="changePass()">שמירת סיסמה</button><button class="btn ghost" style="margin-top:10px" onclick="logout()">יציאה</button></div></div>';
   document.body.appendChild(o);
 }
+function setSales(on){ call('portalPrefs',{sales:on}).then(function(r){ S.data.salesMail=r.sales; toast(on?'נרשמתם למייל המבצעים ✓':'הוסרתם ממייל המבצעים'); }).catch(function(e){ var c=$('sm'); if(c) c.checked=!on; fail(e); }); }
 function changePass(){ busy(true); call('portalPassword',{old:$('po').value,pass:$('pn').value}).then(function(r){ busy(false); S.token=r.token; store('cargo_portal_token',r.token); $('ov').remove(); toast('הסיסמה עודכנה'); }).catch(fail); }
 function contact(text){ var p=String(S.data.phone||'035162898').replace(/[^\d]/g,'').replace(/^0/,'972'); var a=document.createElement('a'); a.href='https://api.whatsapp.com/send?phone='+p+'&text='+encodeURIComponent(text||'שלום, כאן '+S.data.name+' מהפורטל'); a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
 
@@ -809,6 +829,7 @@ var Demo=(function(){
     if(req.action==='portalData') return {ok:true,data:{name:'שי זקרי (בדיקה)',custId:'99999',test:true,showPrices:false,phone:'035162898',site:'https://cargo-new.co.il',products:products,siteProducts:site,mine:mine,orders:orders,
       stages:['התקבלה','אושרה','בהכנה','נשלחה','סופקה'],credit:{limit:30000,used:11250,free:18750,obligo:11250,terms:'שוטף + 60',updated:'14/12 02:30'},payMode:'credit'}};
     if(req.action==='portalOrder'){ var u=req.data.lines.reduce(function(a,l){return a+l.qty;},0); orders.unshift({id:'W'+Date.now(),date:new Date().toISOString().slice(0,10),units:u,stage:'התקבלה',supplied:false,test:true,channel:'הזמנה מהפורטל',ref:req.data.ref,lines:req.data.lines}); return {ok:true,data:{id:'W1',units:u,status:'הזמנת בדיקה',payment:'שוטף'}}; }
+    if(req.action==='portalPrefs') return {ok:true,data:{sales:!!req.data.sales}};
     if(req.action==='portalPassword') return {ok:false,error:'בתצוגה לדוגמה אי אפשר לשנות סיסמה'};
     return {ok:false,error:'?'};
   }};
