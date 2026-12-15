@@ -773,9 +773,9 @@ function orders(){
   var h='<h1>ההזמנות שלי</h1>';
   if(!os.length) h+='<div class="empty card"><b>עוד אין הזמנות</b>ההזמנות שלכם יופיעו כאן, עם השלב שבו כל הזמנה נמצאת.</div>';
   h+=os.map(function(o,i){
-    var badge=o.test?'<span class="badge b-gray">הזמנת בדיקה</span>':o.hold?'<span class="badge b-wait">ממתינה לאישור אשראי</span>':o.rejected?'<span class="badge" style="background:#fbe3e3;color:#a12b2b">לא אושרה — נחזור אליכם</span>':o.supplied?'<span class="badge b-ok">סופקה</span>':'<span class="badge b-wait">לא סופקה עדיין</span>';
+    var badge=o.canceled?'<span class="badge" style="background:#eee;color:#666">בוטלה</span>':o.test?'<span class="badge b-gray">הזמנת בדיקה</span>':o.hold?'<span class="badge b-wait">ממתינה לאישור אשראי</span>':o.rejected?'<span class="badge" style="background:#fbe3e3;color:#a12b2b">לא אושרה — נחזור אליכם</span>':o.supplied?'<span class="badge b-ok">סופקה</span>':'<span class="badge b-wait">לא סופקה עדיין</span>';
     return '<div class="order"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>'+heDate(o.date)+'</b> <span class="muted small">· '+o.units+' יחידות</span></div>'+badge+'</div>'+
-      stepper(o.stage)+
+      (o.canceled?'':stepper(o.stage))+
       '<div class="kv">'+(o.number?'<span>מספר הזמנה</span><b>'+esc(o.number)+'</b>':'<span>מספר הזמנה</span><b class="muted">יינתן אחרי קליטה</b>')+
         (o.total!=null&&o.total!==''?'<span>סכום</span><b>₪'+Math.round(o.total).toLocaleString()+' <span class="muted small" style="font-weight:400">לפני מע"מ</span></b>':'')+
         (o.channel?'<span>הוזמן דרך</span><b>'+esc(o.channel)+'</b>':'')+(o.ref?'<span>האסמכתא שלכם</span><b>'+esc(o.ref)+'</b>':'')+
