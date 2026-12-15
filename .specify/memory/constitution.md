@@ -1,50 +1,96 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# CARGO שטח Constitution
+
+אפליקציית סוכן השטח של ניו ג'ינס / CARGO, ולוח המעקב של הבעלים.
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. פשטות לסוכן בשטח
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- כל מסך של הסוכן MUST להיות בעברית, מימין לשמאל, ומותאם לטלפון אנדרואיד.
+- פעולה שגרתית (צ'ק-אין, הזמנה, ביקור בלי הזמנה) MUST להסתיים בכמה שפחות הקלדה:
+  בחירה מרשימות, ערכי ברירת מחדל, חיפוש מהיר בקטלוג.
+- האפליקציה MUST להמשיך לעבוד בקליטה חלשה או בלי קליטה בכלל.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+נימוק: הסוכן נמצא ברכב ואצל לקוחות, 10–20 ביקורים ביום. אם האפליקציה מסובכת, הוא יחזור להקליד
+בפריוריטי בעצמו.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. אף הזמנה או ביקור לא הולכים לאיבוד (NON-NEGOTIABLE)
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- כל ביקור, הזמנה וגבייה MUST להישמר קודם במכשיר, ורק אחר כך להישלח לשרת.
+- אם השליחה נכשלה, הפריט MUST להישאר בתור ולהישלח שוב אוטומטית, וגם להיות מסומן בסטטוס גלוי
+  ("ממתין", "נשלח", "נכשל").
+- שליחה חוזרת MUST לא ליצור כפילות, כלומר כל פריט נושא מזהה ייחודי.
+- הזמנה שלא הגיעה לפריוריטי MUST להופיע בלוח המעקב, עם אפשרות "שלח שוב".
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### III. אין סודות ב-repo (NON-NEGOTIABLE)
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- ה-repo ציבורי. טוקן פריוריטי, סיסמאות, קודי PIN, מפתחות חתימה וכתובות פרטיות של שרתים MUST
+  לא להיכתב בקוד, באפיונים או בהיסטוריית git.
+- סודות נשמרים רק בהגדרות השרת (Apps Script Script Properties), בהגדרות הגשר במחשב המשרדי
+  או ב-GitHub Secrets.
+- מצב הדמו MUST להשתמש בנתונים מומצאים בלבד.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### IV. ארכיטקטורה קבועה
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- הממשק נמצא ב-`index.html` (אפליקציית השטח ולוח המעקב) וב-`portal.html` (פורטל הלקוחות), ושניהם
+  מתפרסמים דרך GitHub Pages עם קישור כניסה אחד. שם המשתמש בכניסה קובע לאן נכנסים.
+- קוד השרת נשמר ב-repo בקובץ `server/Code.gs`, בלי סודות, ומשם מועתק ל-Apps Script.
+- השרת הוא Google Apps Script, והנתונים נשמרים ב-Google Sheets בחשבון driveforp12.
+- אפליקציית האנדרואיד (`android/`) עוטפת את הממשק ומדווחת מיקום ברקע.
+- פריוריטי (Priority Connect) חוסם את שרתי גוגל, ולכן כל התקשורת מול פריוריטי MUST לעבור דרך
+  "הגשר": תוכנה על מחשב משרדי בישראל שתמיד דלוק. השרת והאפליקציה MUST לא לפנות לפריוריטי ישירות.
+- החלפה של רכיב מהרכיבים האלה מחייבת תיקון של החוקה.
+
+### V. פרטיות ומיקום
+
+- מעקב מיקום MUST לפעול רק בימים א'–ה' בין 08:00 ל-18:00, ורק אצל סוכן שחתם על הסכמה.
+- מחוץ לשעות האלה MUST לא לאסוף ולא לשלוח מיקום.
+- נתוני מיקום מוצגים רק לבעלים ולפקידה.
+
+### VI. עיצוב CARGO
+
+- הצבעים הראשיים הם צבעי הלוגו של CARGO: בורדו ואפור.
+- ירוק MUST לסמן "הזמנה" או "נשלח", ואדום MUST לסמן "ללא הזמנה", "לא בוצע" או "נכשל". צבעים אלה
+  לא משמשים לשום מטרה אחרת.
+
+### VII. הרשאות
+
+- סוכן רואה ועורך רק את הלקוחות, הביקורים וההזמנות שלו.
+- הבעלים (שי, גלעד) והפקידה רואים הכול ומקבלים את לוח המעקב.
+- לקוח בפורטל רואה רק את הנתונים של הלקוח שלו: הזמנות, אשראי ומוצרים.
+- בדיקת ההרשאה MUST להתבצע בשרת, לא רק בממשק. כל כניסה עם סיסמה או קוד MUST להיות מוגבלת במספר
+  הניסיונות.
+
+### VIII. מצב דמו תמיד עובד
+
+- מצב הדמו (`IS_DEMO`) MUST להמשיך לעבוד בכל שינוי, בלי שרת ובלי נתונים אמיתיים.
+- כל פעולת שרת חדשה MUST לקבל גם תשובת דמו.
+
+### IX. קוד מינימלי
+
+- MUST לא להוסיף ספריות, פריימוורקים או שלב build, אלא אם אין דרך אחרת. אם כן מוסיפים, הסיבה
+  נכתבת ב-plan.
+- עדיף לשנות קוד קיים מאשר לבנות מערכת מקבילה.
+
+## Architecture & Security Constraints
+
+- הקובץ `index.html` נשאר קובץ יחיד שאפשר לפתוח ישירות מ-GitHub Pages.
+- כל קריאה לשרת עוברת דרך פונקציית `call(action, data)` אחת, עם PIN.
+- הגשר מושך נתונים מפריוריטי (לקוחות, מוצרים, מחירים, הזמנות, קודי סוכן 10/20) ושולח אליו
+  הזמנות. כשהגשר כבוי, הנתונים נשמרים בתור ונשלחים כשהוא חוזר לפעול.
+- שינוי בקבצים תחת `android/` מפעיל בנייה של APK. לכן שינויים כאלה מרוכזים ונבדקים לפני העלאה.
+
+## Development Workflow
+
+- כל פיצ'ר חדש עובר את השלבים specify → clarify → plan → tasks → implement, ואז converge.
+- לפני העלאה ל-main: בודקים את מצב הדמו, בודקים שאין סודות בשינוי, ומקבלים אישור מאושר.
+- הודעות commit יכולות להיות בעברית.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- החוקה גוברת על כל החלטה אחרת בפרויקט. כל plan MUST לכלול בדיקת עמידה בחוקה.
+- שינוי בחוקה נעשה רק באישור אושר, מתועד בגרסה חדשה:
+  MAJOR כשמסירים או משנים עיקרון, MINOR כשמוסיפים עיקרון או מרחיבים אותו, PATCH לניסוח.
+- `/speckit-analyze` ו-`/speckit-converge` מתייחסים להפרה של MUST כממצא קריטי.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.1.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-15
