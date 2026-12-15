@@ -827,6 +827,26 @@ function delta(cur,prev,inverse){
   var good=inverse?p<0:p>0;
   return '<span class="delta '+(good?'up':'down')+'">'+(p>0?'▲':'▼')+Math.abs(p)+'%</span>';
 }
+function agoTxt(m){ if(m==null) return ''; m=Math.round(m); return m<60?'לפני '+m+' דק\'':m<1440?'לפני '+Math.round(m/60)+' שע\'':'לפני '+Math.round(m/1440)+' ימים'; }
+function healthCard(D){
+  var h=D.health; if(!h) return '';
+  var rows=[], bad=0, worst='ok';
+  function row(st,title,sub){ if(st!=='ok') bad++; if(st==='bad'||(st==='warn'&&worst==='ok')) worst=st; rows.push('<div class="hrow"><span class="dot" style="background:'+(st==='ok'?'var(--ok)':st==='warn'?'var(--warn)':'var(--bad)')+'"></span><div class="grow"><b>'+title+'</b>'+(sub?'<div class="muted small">'+sub+'</div>':'')+'</div></div>'); }
+  if(h.siteDown) row('bad','האתר cargo-new.co.il למטה','מ-'+esc(h.siteDown));
+  var e=h.lastErrors&&h.lastErrors[0];
+  row(h.errorsToday?'warn':'ok', h.errorsToday?h.errorsToday+' תקלות באפליקציה היום':'אין תקלות באפליקציה היום', e?esc(e.app)+' · '+esc(e.kind)+' · '+esc(String(e.msg).slice(0,80)):'');
+  if(h.bridge) row(h.bridge.minutes==null||h.bridge.minutes>60?'bad':'ok', h.bridge.minutes==null?'הגשר במשרד עוד לא דיווח':h.bridge.minutes>60?'הגשר במשרד לא מדווח':'הגשר במשרד מחובר', h.bridge.minutes==null?'':agoTxt(h.bridge.minutes)+(h.bridge.minutes>60?' — בדקו שהמחשב במשרד דולק':''));
+  if(h.pinLocked) row('bad','הכניסה לאפליקציה נעולה ל-15 דקות','היו הרבה קודים שגויים. אם זה לא אתם — להחליף קודים בלשונית ההגדרות');
+  if(h.defaultCodes) row('bad','קודי הכניסה עדיין ברירת המחדל (1234 / 9999)','להחליף בלשונית ההגדרות בגיליון לקוד של 6 ספרות לפחות');
+  if(h.waitingNewCustomer) row('warn',h.waitingNewCustomer+' הזמנות מחכות לפתיחת לקוח חדש בפריוריטי','יישלחו לבד אחרי שהמשרד יפתח את הלקוח באותו שם');
+  if(!h.priorityOn) row('warn','החיבור לפריוריטי כבוי','ההזמנות נשמרות בגיליון בלבד');
+  else if(h.stuck.failed) row('bad',h.stuck.failed+' הזמנות לא נכנסו לפריוריטי','אפשר לשלוח שוב מרשימת ההזמנות');
+  else if(h.stuck.count) row('warn',h.stuck.count+' הזמנות ממתינות לפריוריטי','הוותיקה מ-'+esc(h.stuck.oldest));
+  else row('ok','כל ההזמנות נכנסו לפריוריטי','');
+  if(h.ping) row(h.work&&h.ping.minutes>60?'bad':'ok','הטלפון של '+esc(S.agent||'הסוכן')+(h.work&&h.ping.minutes>60?' לא מדווח מיקום':' מדווח מיקום'), agoTxt(h.ping.minutes)+(h.ping.battery!==''&&h.ping.battery!=null?' · סוללה '+esc(h.ping.battery)+'%':''));
+  else if(h.work) row('bad','אין היום דיווחי מיקום מהטלפון','בדקו שהאפליקציה פתוחה והמיקום דלוק');
+  return '<div class="card health" style="margin-top:10px"><div class="row"><b class="grow">בריאות המערכת</b><span class="badge '+(worst==='bad'?'b-bad':worst==='warn'?'b-warn':'b-ok')+'">'+(worst==='bad'?bad+' לטיפול':worst==='warn'?bad+' לתשומת לב':'הכול תקין')+'</span></div>'+rows.join('')+'</div>';
+}
 function renderDash(){
   var D=S.dash, k=D.kpi, p=D.prev;
   var ranges=[['today','היום'],['yest','אתמול'],['7','7 ימים'],['month','החודש'],['30','30 יום'],['90','90 יום'],['custom','טווח']];
