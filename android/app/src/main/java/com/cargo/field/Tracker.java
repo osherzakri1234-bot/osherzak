@@ -41,7 +41,7 @@ public final class Tracker {
 
     // כתובת האפליקציה (GitHub Pages) וכתובת השרת (Apps Script)
     public static final String WEB_URL = "https://osherzakri1234-bot.github.io/osherzak/";
-    public static final String API_URL = "https://script.google.com/macros/s/AKfycbwZ9l6HO2tS09J0deBnVFnOOiSeSgkqWGvDvtw6BHiKAHNDBxR1DGX3osmSaADl2tU3Tg/exec";
+    public static final String API_URL = "https://script.google.com/macros/s/AKfycbwSSFADLekC6Ed0lS8A91l0luXVKMhE_UOnCZi2hui6jezEb6ShFcZnHWFwKZteniJG/exec";
 
     static final String PREFS = "cargo";
     static final String K_URL = "url";
