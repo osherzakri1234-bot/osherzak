@@ -349,6 +349,13 @@ function prepare(){
   MODELS=Object.keys(g).map(function(k){ var m=g[k]; m.items.sort(function(a,b){return sizeRank(a.size)-sizeRank(b.size);}); m.text=(m.name+' '+m.cat+' '+m.items.map(function(i){return i.sku+' '+(i.desc||'');}).join(' ')).toLowerCase(); return m; });
   MODELS.sort(function(a,b){ return (b.sale?1:0)-(a.sale?1:0) || a.name.localeCompare(b.name,'he'); });
   SITE=(d.siteProducts||[]).map(function(w){ w.parts=(w.parts||[]).filter(function(k){return BY_SKU[k];}); w.text=(w.name+' '+(w.sku||'')+' '+(w.cats||[]).join(' ')+' '+(w.colors||'')+' '+w.parts.join(' ')).toLowerCase(); w.mine=w.parts.some(function(k){return MINE[k];}); return w; });
+  // פריט מהאתר שעוד אין לו מק"טים בפריוריטי → מזמינים לפי הצבעים והמידות שבאתר (מק"ט/צבע/מידה)
+  SITE.forEach(function(w){ if(w.parts.length) return; var code=String(w.sku||('W'+w.id));
+    var cols=String(w.colors||'').split(',').map(function(x){return x.trim();}).filter(Boolean), ss=String(w.sizes||'').split(',').map(function(x){return x.trim();}).filter(Boolean);
+    var nc=cols.length; if(!nc) cols=['כללי']; if(!ss.length) ss=['OS']; ss.sort(function(a,b){return sizeRank(a)-sizeRank(b);});
+    cols.forEach(function(c){ ss.forEach(function(z){ var k=code+'/'+c+'/'+z;
+      if(!BY_SKU[k]){ BY_SKU[k]={sku:k,model:w.name+(nc>1?' '+c:''),desc:w.name+' '+c+' '+z,size:z,cat:(w.cats||[])[0]||'',img:w.img,link:w.link,about:w.about,sale:w.sale,site:true}; var bs=skuBase(code); (BY_BASE[bs]=BY_BASE[bs]||[]).push(k); }
+      w.parts.push(k); }); }); w.virtual=true; });
   SITE.sort(function(a,b){ return (b.sale?1:0)-(a.sale?1:0) || (b.parts.length?1:0)-(a.parts.length?1:0); });
   var saved=store('cargo_cart_'+d.custId); try{ S.cart=saved?JSON.parse(saved):{}; }catch(e){ S.cart={}; }
   Object.keys(S.cart).forEach(function(k){ if(!BY_SKU[k]) delete S.cart[k]; });
@@ -416,12 +423,12 @@ function home(){
     '<button onclick="'+(d.phone?'contact()':'go(\'catalog\')')+'"><b>'+(d.phone?'דברו איתנו':'כל הקטלוג')+'</b><span>'+(d.phone?'וואטסאפ או טלפון למשרד':MODELS.length+' דגמים')+'</span></button></div>';
   h+=creditHtml();
   var siteSale=SITE.filter(function(w){return w.sale;});
-  if(siteSale.length) h+='<h2>🔥 מבצעים<button class="more" onclick="S.cat=\'__sale\';go(\'catalog\')">הכל ›</button></h2><div class="hscroll">'+siteSale.slice(0,12).map(scard).join('')+'</div>';
-  else if(sale.length) h+='<h2>🔥 מבצעים<button class="more" onclick="S.cat=\'__sale\';go(\'catalog\')">הכל ›</button></h2><div class="hscroll">'+sale.slice(0,12).map(pcard).join('')+'</div>';
+  // מבצעים — פרוסים על כל העמוד
+  if(siteSale.length) h+='<h2>🔥 מבצעים <span class="muted small" style="font-weight:600">· '+siteSale.length+' פריטים</span></h2><div class="grid">'+siteSale.map(scard).join('')+'</div>';
+  else if(sale.length) h+='<h2>🔥 מבצעים</h2><div class="grid">'+sale.map(pcard).join('')+'</div>';
   if(mineModels.length) h+='<h2>הפריטים שלכם<button class="more" onclick="go(\'mine\')">הכל ›</button></h2><div class="hscroll">'+mineModels.sort(function(a,b){return b.mine.lastDate.localeCompare(a.mine.lastDate);}).slice(0,12).map(pcard).join('')+'</div>';
   var ck=Object.keys(cats).sort(function(a,b){return cats[b].n-cats[a].n;});
   if(ck.length>1) h+='<h2>קטגוריות</h2><div class="cats">'+ck.map(function(c){ return '<button class="cat"'+(cats[c].img?' style="background-image:url(\''+esc(cats[c].img)+'\')"':'')+' onclick="S.cat=\''+jsq(c)+'\';go(\'catalog\')"><span>'+esc(c)+'</span></button>'; }).join('')+'</div>';
-  else h+='<h2>הקטלוג<button class="more" onclick="go(\'catalog\')">הכל ›</button></h2><div class="grid">'+MODELS.slice(0,8).map(pcard).join('')+'</div>';
   render(shell(h,{search:true}));
 }
 
