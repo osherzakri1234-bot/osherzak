@@ -157,6 +157,36 @@ var IN_GAS = !!(window.google && google.script && google.script.run);
 var IS_DEMO = !IN_GAS && (!API_URL || /[?&]demo=1/.test(location.search) || /claude|claudeusercontent|^file:/.test(location.href));
 
 /* ---------- תקשורת עם השרת ---------- */
+var ERR_APP='אפליקציית שטח';
+function errUser(){ try{ return S.role ? (S.role==='agent'?'סוכן':'בעלים / משרד')+(S.agent?' · '+S.agent:'') : 'לא מחובר'; }catch(e){ return ''; } }
+function errScreen(){ try{ var t=document.querySelector('.logo small'); return t?t.textContent:'כניסה'; }catch(e){ return ''; } }
+/* ניטור שגיאות: כל תקלה נשלחת לשרת — נרשמת בלשונית "שגיאות" בגיליון ונשלח מייל התראה.
+   בלי חיבור לאינטרנט — נשמרת בטלפון ונשלחת כשהחיבור חוזר */
+var APP_VER='2026-12-15', ERR_SEEN={}, ERR_N=0;
+function errSend(list){
+  if(typeof IN_GAS!=='undefined'&&IN_GAS){ list.forEach(function(r){ try{ google.script.run.api(r); }catch(e){} }); return; }
+  list.forEach(function(r){ fetch('https://script.google.com/macros/s/'+API_URL+'/exec',{method:'POST',body:JSON.stringify(r),credentials:'omit',keepalive:true}).catch(function(){ errQueue(r); }); });
+}
+function errQueue(r){ try{ var q=JSON.parse(localStorage.getItem('cargo_errq')||'[]'); if(q.length<20){ q.push(r); localStorage.setItem('cargo_errq',JSON.stringify(q)); } }catch(e){} }
+function errFlush(){ try{ if(!navigator.onLine) return; var q=JSON.parse(localStorage.getItem('cargo_errq')||'[]'); if(!q.length) return; localStorage.removeItem('cargo_errq'); errSend(q); }catch(e){} }
+function reportError(kind,msg,detail){
+  try{
+    if(IS_DEMO||!API_URL) return;
+    msg=String(msg||'').slice(0,500); var k=kind+'|'+msg.slice(0,150);
+    if(ERR_SEEN[k]||ERR_N>=15) return; ERR_SEEN[k]=1; ERR_N++;
+    var r={action:'clientError',data:{app:ERR_APP,kind:kind,msg:msg,detail:String(detail||'').slice(0,2000),screen:errScreen(),user:errUser(),
+      ua:navigator.userAgent.slice(0,200),online:navigator.onLine?'כן':'לא',ver:APP_VER}};
+    if(!navigator.onLine){ errQueue(r); return; }
+    errSend([r]);
+  }catch(e){}
+}
+window.addEventListener('error',function(e){
+  var t=e.target;
+  if(t&&t!==window&&t.tagName){ var u=t.src||t.href||''; if(/^(SCRIPT|LINK)$/.test(t.tagName)&&!/vendor\//.test(u)) reportError('קובץ לא נטען',u); return; }
+  reportError('שגיאת קוד',e.message,(e.filename||'')+':'+(e.lineno||'')+':'+(e.colno||'')+'\n'+((e.error&&e.error.stack)||''));
+},true);
+window.addEventListener('unhandledrejection',function(e){ var r=e.reason||{}; reportError('שגיאת קוד',r.message||String(r),r.stack||''); });
+window.addEventListener('online',errFlush); setTimeout(errFlush,5000);
 function call(action, data){
   return new Promise(function(res, rej){
     var req = { pin:S.pin, action:action, data:data||{} };
@@ -166,7 +196,7 @@ function call(action, data){
     else {
       // בלי עוגיות של גוגל — לכן עובד גם כשמחוברים כמה חשבונות גוגל בדפדפן
       fetch('https://script.google.com/macros/s/'+API_URL+'/exec',{method:'POST',body:JSON.stringify(req),credentials:'omit',redirect:'follow'})
-        .then(function(r){ return r.json(); }).then(done).catch(function(){ rej(new Error('אין חיבור לשרת — בדוק אינטרנט ונסה שוב')); });
+        .then(function(r){ return r.json(); }).then(done).catch(function(err){ if(navigator.onLine) reportError('השרת לא ענה','פעולה: '+action,String(err)); rej(new Error('אין חיבור לשרת — בדוק אינטרנט ונסה שוב')); });
     }
   });
 }
@@ -179,7 +209,7 @@ function busy(on, msg){
 /* אייקונים (Lucide, SVG) במקום אימוג'ים */
 var ICONS={"alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "checkc": "<path d=\"M21.801 10A10 10 0 1 1 17 3.335\"/><path d=\"m9 11 3 3L22 4\"/>", "map": "<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>", "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>", "store": "<path d=\"m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/><path d=\"M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4\"/><path d=\"M2 7h20\"/><path d=\"M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>", "phone": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>", "nav": "<polygon points=\"3 11 22 2 13 21 11 13 3 11\"/>", "pen": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "monitor": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><path d=\"M8 21h8\"/><path d=\"M12 17v4\"/>", "mail": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/>", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>", "refresh": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>", "cal": "<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/>", "flame": "<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\"/>", "down": "<path d=\"M16 17h6v-6\"/><path d=\"m22 17-8.5-8.5-5 5L2 7\"/>", "chevl": "<path d=\"m15 18-6-6 6-6\"/>", "chevd": "<path d=\"m6 9 6 6 6-6\"/>", "back": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>"};
 function ic(n){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||'')+'</svg>'; }
-function libMissing(what,el){ var h='<div class="libmiss">'+ic('alert')+' '+what+' לא נטען — בדקו חיבור לאינטרנט ורעננו</div>'; if(el){ var d=document.createElement('div'); d.innerHTML=h; el.replaceWith(d.firstChild); return; } return h; }
+function libMissing(what,el){ reportError('ספרייה לא נטענה',what); var h='<div class="libmiss">'+ic('alert')+' '+what+' לא נטען — בדקו חיבור לאינטרנט ורעננו</div>'; if(el){ var d=document.createElement('div'); d.innerHTML=h; el.replaceWith(d.firstChild); return; } return h; }
 function toast(msg, ms){
   var t=document.createElement('div'); t.className='toast'; t.innerHTML=msg; document.body.appendChild(t);
   setTimeout(function(){ t.remove(); }, ms||2600);
