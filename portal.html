@@ -287,6 +287,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0
 @media(min-width:900px){ .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))} .hero{padding:28px} .hero h1{font-size:28px} }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 </style>
+<script src="vendor/sentry.min.js"></script>
 </head>
 <body>
 <div id="root"></div>
@@ -343,6 +344,7 @@ function reportError(kind,msg,detail){
     if(ERR_SEEN[k]||ERR_N>=15) return; ERR_SEEN[k]=1; ERR_N++;
     var r={action:'clientError',data:{app:ERR_APP,kind:kind,msg:msg,detail:String(detail||'').slice(0,2000),screen:errScreen(),user:errUser(),
       ua:navigator.userAgent.slice(0,200),online:navigator.onLine?'כן':'לא',ver:APP_VER}};
+    if(window.Sentry&&kind!=='שגיאת קוד'){ try{ Sentry.captureMessage(kind+': '+msg,{level:'error',tags:{kind:kind},extra:{detail:detail}}); }catch(e){} }
     if(!navigator.onLine){ errQueue(r); return; }
     errSend([r]);
   }catch(e){}
@@ -354,6 +356,13 @@ window.addEventListener('error',function(e){
 },true);
 window.addEventListener('unhandledrejection',function(e){ var r=e.reason||{}; reportError('שגיאת קוד',r.message||String(r),r.stack||''); });
 window.addEventListener('online',errFlush); setTimeout(errFlush,5000);
+
+/* Sentry: מרכז שגיאות (sentry.io · פרויקט cargo-field). נטען מקומית מ-vendor; אם לא נטען — הניטור שלנו בגיליון ממשיך לעבוד */
+var SENTRY_DSN='https://d84d6e9eaea27e422047c7bf22fcbd1a@o4512606436982784.ingest.de.sentry.io/4512606444847184';
+if(window.Sentry&&!IS_DEMO){ try{ Sentry.init({ dsn:SENTRY_DSN, release:'cargo-field@'+APP_VER, environment:'production',
+  integrations:[Sentry.browserTracingIntegration()], tracesSampleRate:0.2, tracePropagationTargets:[], enableLogs:true,
+  initialScope:{tags:{app:ERR_APP}},
+  beforeSend:function(ev){ ev.user={username:errUser()}; ev.tags=Object.assign({},ev.tags,{screen:errScreen(),online:navigator.onLine?'yes':'no'}); return ev; } }); }catch(e){} }
 function call(action,data){
   return new Promise(function(res,rej){
     var req={action:action,token:S.token,data:data||{}};
