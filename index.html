@@ -150,10 +150,11 @@ function call(action, data){
     var done = function(r){ if(r && r.ok) res(r); else rej(new Error((r&&r.error)||'שגיאה')); };
     if(IS_DEMO){ setTimeout(function(){ try{ done(Demo.api(req)); }catch(e){ rej(e); } }, 250); }
     else if(IN_GAS) google.script.run.withSuccessHandler(done).withFailureHandler(rej).api(req);
+    else if(navigator.onLine===false){ var oe=new Error('אין קליטה'); oe.offline=true; rej(oe); }
     else {
       // בלי עוגיות של גוגל — לכן עובד גם כשמחוברים כמה חשבונות גוגל בדפדפן
       fetch('https://script.google.com/macros/s/'+API_URL+'/exec',{method:'POST',body:JSON.stringify(req),credentials:'omit',redirect:'follow'})
-        .then(function(r){ return r.json(); }).then(done).catch(function(){ rej(new Error('אין חיבור לשרת — בדוק אינטרנט ונסה שוב')); });
+        .then(function(r){ return r.json(); }).then(done).catch(function(){ var ne=new Error('אין חיבור לשרת — בדוק אינטרנט ונסה שוב'); ne.offline=true; rej(ne); });
     }
   });
 }
@@ -171,7 +172,7 @@ function fail(e){ busy(false); toast('⚠ '+(e.message||e), 4000); }
 function jsq(s){ return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function $(id){ return document.getElementById(id); }
-function app(html){ destroyCharts(); $('app').innerHTML = html; window.scrollTo(0,0); }
+function app(html){ destroyCharts(); S.screen=S.nextScreen||''; S.nextScreen=''; $('app').innerHTML = html; window.scrollTo(0,0); }
 function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 function pad(n){ return (n<10?'0':'')+n; }
 function heDate(s){ var p=String(s).split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]); return ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'][d.getDay()]+' '+p[2]+'/'+p[1]; }
@@ -222,10 +223,124 @@ function fieldLogin(){
     S.role=r.role; S.agent=r.agent; S.reasons=r.reasons; if(r.lists) S.lists=r.lists;
     try{ localStorage.setItem('cargo_pin', S.pin); }catch(e){}
     return loadData();
-  }).then(function(){ busy(false); S.role==='admin' ? showDashboard() : showHome(); }).catch(function(e){ busy(false); try{localStorage.removeItem('cargo_pin');}catch(x){} showLogin(e.message==='קוד שגוי'?'שם המשתמש או הסיסמה לא נכונים':e.message, $('lu')?$('lu').value:''); });
+  }).then(function(){ busy(false); obFlush(); S.role==='admin' ? showDashboard() : showHome(); }).catch(function(e){ busy(false); try{localStorage.removeItem('cargo_pin');}catch(x){} showLogin(e.message==='קוד שגוי'?'שם המשתמש או הסיסמה לא נכונים':e.message, $('lu')?$('lu').value:''); });
 }
-function logout(){ try{ localStorage.removeItem('cargo_pin'); }catch(e){} S.pin=''; showLogin(); }
-function loadData(){ return call('bootstrap').then(function(r){ S.d=r.data; restoreActive(); }); }
+function logout(){
+  if(obGet().length && !confirm('יש '+obGet().length+' פעולות שעוד לא נשלחו. הן יישמרו בטלפון וישלחו בכניסה הבאה. לצאת?')) return;
+  try{ localStorage.removeItem('cargo_pin'); localStorage.removeItem(BOOT_KEY); }catch(e){} S.pin=''; showLogin(); }
+function loadData(){
+  return call('bootstrap').then(function(r){ S.d=r.data; obApplyAll(); bootSave(); restoreActive(); })
+    .catch(function(e){
+      // אין קליטה: ממשיכים עם הנתונים האחרונים ששמרנו בטלפון
+      if(!e.offline) throw e;
+      var c=bootLoad(); if(!c) throw e;
+      S.d=c; S.offline=true; restoreActive();
+    });
+}
+
+/* ---------- תור שליחה בטלפון: אף ביקור או הזמנה לא הולכים לאיבוד (חוקה II) ---------- */
+var OB_KEY='cargo_outbox', OB_MAP='cargo_obmap', OB_DEAD='cargo_outbox_failed', BOOT_KEY='cargo_boot';
+function lsGet(k,def){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
+function obGet(){ return lsGet(OB_KEY,[]); }
+function obSet(q){ lsSet(OB_KEY,q); }
+function rid(){ return 'R'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function nowStr(){ var d=new Date(); return todayStr()+' '+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function bootSave(){
+  if(IS_DEMO||!S.d) return;
+  var meta={role:S.role,agent:S.agent,reasons:S.reasons,lists:S.lists};
+  if(!lsSet(BOOT_KEY,{day:todayStr(),meta:meta,d:S.d})){
+    // אין מקום בטלפון: שומרים בלי התובנות והרשימה החמה
+    var slim={}; Object.keys(S.d).forEach(function(k){ if(k!=='insights'&&k!=='hot') slim[k]=S.d[k]; });
+    lsSet(BOOT_KEY,{day:todayStr(),meta:meta,d:slim});
+  }
+}
+function bootLoad(){
+  var c=lsGet(BOOT_KEY,null); if(!c||!c.d) return null;
+  if(c.day!==todayStr()){ c.d.plan=[]; c.d.visits=[]; c.d.orders=[]; c.d.today=todayStr(); }
+  return c.d;
+}
+function obResolve(id){ var m=lsGet(OB_MAP,{}); return m[id]||id; }
+/** פעולה שיוצרת רשומה: נשלחת מיד, ואם אין קליטה — נשמרת בטלפון ונשלחת לבד אחר כך */
+function send(action,data){
+  data=data||{}; data.reqId=data.reqId||rid(); data.clientTime=data.clientTime||nowStr();
+  if(IS_DEMO||IN_GAS) return call(action,data);
+  var enqueue=function(){ var res=obApply(action,data); var q=obGet(); q.push({action:action,data:data,at:Date.now(),tries:0}); obSet(q); bootSave(); restoreActive(); return {ok:true,queued:true,data:res}; };
+  if(obGet().length){ var r=enqueue(); obFlush(); return Promise.resolve(r); } // שומרים על הסדר
+  return call(action,data).catch(function(e){ if(!e.offline) throw e; return enqueue(); });
+}
+/** מעדכן את המסך בטלפון לפי פעולה שעוד לא נשלחה */
+function obApply(action,d){
+  if(!S.d) return null;
+  S.d.visits=S.d.visits||[]; S.d.orders=S.d.orders||[]; S.d.customers=S.d.customers||[];
+  if(action==='checkIn'){
+    var lid='LV'+d.reqId; d.localId=lid;
+    var ex=S.d.visits.filter(function(v){ return v['מזהה']===lid||v['מזהה']===obResolve(lid); })[0]; if(ex) return ex;
+    var v={'מזהה':lid,'תאריך':todayStr(),'מזהה לקוח':d.custId,'שם לקוח':d.custName,'סוג פעילות':d.type||'ביקור לקוח','מתוכנן':d.planned?'כן':'לא','צק-אין':d.clientTime,lat:d.lat||'',lng:d.lng||'','תוצאה':'בביקור',_pending:1};
+    S.d.visits.push(v); return v;
+  }
+  if(action==='finishVisit'){
+    var vid=obResolve(d.visitId), vv=S.d.visits.filter(function(v){ return v['מזהה']===vid||v['מזהה']===d.visitId; })[0], o=null;
+    if(vv){ vv['תוצאה']=d.order?'הזמנה':'ללא הזמנה'; vv['סטטוס מכירה']=d.order?'התקבלה הזמנה':(d.saleStatus||''); vv['סיבה']=d.order?'':(d.reason||''); vv['צק-אאוט']=d.clientTime; vv._pending=1; }
+    if(d.order && !S.d.orders.some(function(x){ return x._req===d.reqId; })){
+      o={'מזהה':'LO'+d.reqId,_req:d.reqId,'תאריך':todayStr(),'שעה':d.clientTime.slice(11),'מזהה לקוח':vv?vv['מזהה לקוח']:'','שם לקוח':vv?vv['שם לקוח']:'','שורות':d.order.lines.length,
+        'יחידות':d.order.lines.reduce(function(s,l){ return s+Number(l.qty||0); },0),'סכום משוער':d.order.amount!==''&&d.order.amount!=null?Number(d.order.amount):d.order.lines.reduce(function(s,l){ return s+Number(l.qty||0)*Number(l.price||0); },0),
+        'סטטוס פריוריטי':'ממתין לשליחה מהטלפון',_pending:1};
+      S.d.orders.push(o);
+    }
+    return {order:o,collection:null};
+  }
+  if(action==='addCustomer'){
+    d.id=d.id||('NEW'+d.reqId);
+    var cx=S.d.customers.filter(function(c){ return String(c['מזהה'])===d.id; })[0]; if(cx) return cx;
+    var c={'מזהה':d.id,'שם':d.name,'סוג עסק':d.type||'','סוג לקוח':d.stage||'לקוח פוטנציאלי','אזור':d.region||'','עיר':d.city||'','כתובת':d.address||'','טלפון':d.phone||'','איש קשר':d.contact||'','סטטוס':'חדש - לפתוח בפריוריטי',lat:d.lat||'',lng:d.lng||'',_pending:1};
+    S.d.customers.push(c); return c;
+  }
+  return null;
+}
+function obApplyAll(){ obGet().forEach(function(it){ obApply(it.action,it.data); }); }
+var obBusy=false;
+/** שולח את התור לפי הסדר. לפני כל שליחה בודק בנתונים העדכניים שהפעולה לא נקלטה כבר — כדי לא ליצור כפילות */
+function obFlush(){
+  if(obBusy||IS_DEMO||IN_GAS||!S.pin||navigator.onLine===false||!obGet().length) return Promise.resolve();
+  obBusy=true; var sent=0;
+  var finish=function(){ obBusy=false; if(sent){ toast(ic('checkc')+' נשלחו '+sent+' פעולות שנשמרו בטלפון',3500); return loadData().then(function(){ if(S.screen==='home') showHome(); }).catch(function(){}); } };
+  return call('bootstrap').then(function(r){
+    var fresh=r.data;
+    var step=function(){
+      var q=obGet(); if(!q.length) return;
+      var it=q[0], d=it.data, map=lsGet(OB_MAP,{});
+      var done=function(realId){ if(realId&&d.localId){ map[d.localId]=realId; lsSet(OB_MAP,map); } var q2=obGet(); q2.shift(); obSet(q2); sent++; return step(); };
+      // כבר נקלט? (תשובה שאבדה בדרך)
+      if(it.action==='checkIn'){
+        var t0=new Date(it.at-60000), t0s=t0.getFullYear()+'-'+pad(t0.getMonth()+1)+'-'+pad(t0.getDate())+' '+pad(t0.getHours())+':'+pad(t0.getMinutes());
+        var hit=(fresh.visits||[]).filter(function(v){ return String(v['מזהה לקוח'])===String(d.custId) && String(v['צק-אין'])>=t0s && !Object.keys(map).some(function(k){ return map[k]===v['מזהה']; }); })[0];
+        if(hit) return done(hit['מזהה']);
+      }
+      if(it.action==='finishVisit'){
+        if(/^LV/.test(d.visitId)){
+          if(!map[d.visitId]){ // הצ'ק-אין שלו לא נקלט — מעבירים לטיפול ידני ומדווחים
+            var qd=obGet(), dead0=lsGet(OB_DEAD,[]); dead0.push(qd.shift()); lsSet(OB_DEAD,dead0); obSet(qd);
+            reportError('פעולה מהתור נכשלה','finishVisit בלי צ\'ק-אין',JSON.stringify(d).slice(0,1500)); return step();
+          }
+          d.visitId=map[d.visitId];
+        }
+        var fv=(fresh.visits||[]).filter(function(v){ return v['מזהה']===d.visitId; })[0];
+        if(fv && fv['תוצאה']!=='בביקור') return done();
+      }
+      if(it.action==='addCustomer' && (fresh.customers||[]).some(function(c){ return String(c['מזהה'])===String(d.id); })) return done();
+      return call(it.action,d).then(function(res){ return done(res.data&&res.data['מזהה']); }, function(e){
+        if(e.offline) return; // נעצרים, ננסה שוב כשתחזור קליטה
+        var q3=obGet(); q3[0].tries=(q3[0].tries||0)+1; q3[0].lastErr=e.message;
+        if(q3[0].tries>=5){ var dead=lsGet(OB_DEAD,[]); dead.push(q3.shift()); lsSet(OB_DEAD,dead); reportError('פעולה מהתור נכשלה',it.action+': '+e.message,JSON.stringify(d).slice(0,1500)); }
+        obSet(q3);
+      });
+    };
+    return step();
+  }).catch(function(){}).then(finish);
+}
+window.addEventListener('online',function(){ obFlush(); });
+setInterval(function(){ obFlush(); },60000);
 function restoreActive(){
   S.activeVisit = null;
   (S.d.visits||[]).forEach(function(v){ if(v['תוצאה']==='בביקור') S.activeVisit=v; });
@@ -235,6 +350,7 @@ function header(title, back){
   return '<div class="top">'+(back?'<button onclick="'+back+'">→</button>':'')+
     '<div class="logo"><img src="'+LOGO_WORD+'" alt="CARGO"><small>'+esc(title||'מערכת שטח')+'</small></div><div class="sp"></div>'+
     (S.role==='admin'?'<button onclick="'+(title==='לוח מעקב'?'showHome()':'showDashboard()')+'">'+(title==='לוח מעקב'?'מסך סוכן':'לוח מעקב')+'</button>':'')+
+    (obGet().length?'<span class="badge b-warn" title="יישלח לבד כשתחזור קליטה">'+obGet().length+' ממתין לשליחה</span>':'')+
     '<button onclick="logout()">יציאה</button></div>';
 }
 
@@ -252,6 +368,7 @@ function statusOf(custId){
 function custById(id){ return (S.d.customers||[]).filter(function(c){ return String(c['מזהה'])===String(id); })[0]||{}; }
 
 function showHome(){
+  S.nextScreen='home';
   var d=S.d, h=new Date().getHours();
   var hello = h<12?'בוקר טוב':h<17?'צהריים טובים':'ערב טוב';
   var units=(d.orders||[]).reduce(function(s,o){return s+Number(o['יחידות']||0);},0);
@@ -475,8 +592,8 @@ function doCheckIn(custId,type){
     if(physical && !g) toast('לא הצלחנו לקבל מיקום — הביקור נרשם בלי GPS',3500);
     busy(true,'נרשם...');
     var planned=S.d.plan.some(function(p){return String(p['מזהה לקוח'])===String(custId);});
-    return call('checkIn',{custId:custId, custName:c['שם'], planned:planned, type:type, lat:g&&g.lat, lng:g&&g.lng, acc:g&&g.acc});
-  }).then(loadData).then(function(){ busy(false); showVisit(custId); }).catch(fail);
+    return send('checkIn',{custId:custId, custName:c['שם'], planned:planned, type:type, lat:g&&g.lat, lng:g&&g.lng, acc:g&&g.acc});
+  }).then(function(r){ if(r.queued){ toast(ic('alert')+' אין קליטה — הצ\'ק-אין נשמר בטלפון ויישלח לבד',3500); return; } return loadData(); }).then(function(){ busy(false); showVisit(custId); }).catch(fail);
 }
 
 /* ---------- בלי הזמנה ---------- */
@@ -549,8 +666,8 @@ function submitNoOrder(){
   if(open && !$('fu').value) return toast('לסטטוס פתוח צריך מועד מעקב');
   var coll=readColl(); if(typeof coll==='string') return toast(coll);
   busy(true);
-  call('finishVisit',{visitId:S.activeVisit['מזהה'], saleStatus:S.sstatus, reason:S.reason, notes:$('nn').value, task:$('task').value, followUp:$('fu').value, collection:coll})
-    .then(loadData).then(function(){ busy(false); toast('הביקור נשמר'); showHome(); }).catch(fail);
+  send('finishVisit',{visitId:S.activeVisit['מזהה'], saleStatus:S.sstatus, reason:S.reason, notes:$('nn').value, task:$('task').value, followUp:$('fu').value, collection:coll})
+    .then(function(r){ if(r.queued) return 'q'; return loadData(); }).then(function(q){ busy(false); toast(q==='q'?ic('alert')+' אין קליטה — הביקור נשמר בטלפון ויישלח לבד':'הביקור נשמר',3500); showHome(); }).catch(fail);
 }
 
 /* =========================================================
@@ -643,8 +760,9 @@ function submitOrder(){
   var lines=Object.keys(S.cart).map(function(sku){ var p=productBySku(sku), lp=linePrice(sku); return {sku:sku, model:p['דגם'], desc:p['תיאור'], size:p['מידה'], qty:S.cart[sku], price:lp.price, listPrice:lp.list, offer:lp.offer}; });
   var coll=readColl(); if(typeof coll==='string') return toast(coll);
   busy(true,'שולח הזמנה...');
-  call('finishVisit',{visitId:S.activeVisit['מזהה'], notes:$('vn').value, task:$('task').value, followUp:$('vfu').value, order:{lines:lines, notes:$('on').value, amount:$('oamt').value}, collection:coll})
+  send('finishVisit',{visitId:S.activeVisit['מזהה'], notes:$('vn').value, task:$('task').value, followUp:$('vfu').value, order:{lines:lines, notes:$('on').value, amount:$('oamt').value}, collection:coll})
     .then(function(r){
+      if(r.queued){ S.cart={}; busy(false); toast(ic('alert')+' אין קליטה — ההזמנה נשמרה בטלפון ותישלח לבד כשתחזור קליטה',5000); showHome(); return; }
       var o=r.data.order||{};
       var st=o['סטטוס פריוריטי'];
       var msg = st==='נשלח' ? '✅ ההזמנה נקלטה בפריוריטי'+(o['מספר בפריוריטי']?' · '+o['מספר בפריוריטי']:'') :
@@ -678,8 +796,8 @@ function saveNewCustomer(checkin){
   var name=$('nc_name').value.trim(); if(!name) return toast('חסר שם');
   var data={business:$('nc_biz').checked,terms:$('nc_terms').value.trim(),name:name,type:$('nc_type').value,stage:$('nc_stage').value,region:$('nc_region').value,role:$('nc_role').value,email:$('nc_email').value,city:$('nc_city').value,phone:$('nc_phone').value,address:$('nc_addr').value,contact:$('nc_contact').value,notes:$('nc_notes').value};
   busy(true,'שומר...');
-  (checkin?getGPS():Promise.resolve(null)).then(function(g){ if(g){ data.lat=g.lat; data.lng=g.lng; } return call('addCustomer',data); })
-    .then(function(r){ var c=r.data; return loadData().then(function(){ busy(false); if(checkin) doCheckIn(c['מזהה']); else { toast('הלקוח נשמר'); showHome(); } }); })
+  (checkin?getGPS():Promise.resolve(null)).then(function(g){ if(g){ data.lat=g.lat; data.lng=g.lng; } return send('addCustomer',data); })
+    .then(function(r){ var c=r.data; if(r.queued){ busy(false); if(checkin) doCheckIn(c['מזהה']); else { toast(ic('alert')+' אין קליטה — הלקוח נשמר בטלפון'); showHome(); } return; } return loadData().then(function(){ busy(false); if(checkin) doCheckIn(c['מזהה']); else { toast('הלקוח נשמר'); showHome(); } }); })
     .catch(fail);
 }
 
@@ -939,7 +1057,10 @@ function syncP(){ busy(true,'מושך מפריוריטי...'); call('syncPriorit
   // לקוח שכבר נכנס פעם → ישר לפורטל (קישור אחד לכולם)
   var ptok=''; try{ ptok=localStorage.getItem('cargo_portal_token')||''; }catch(e){}
   if(!saved && ptok && !IS_DEMO){ location.replace('portal.html'); return; }
-  if(saved && !IS_DEMO){ S.pin=saved; busy(true); call('login').then(function(r){ S.role=r.role; S.agent=r.agent; S.reasons=r.reasons; if(r.lists) S.lists=r.lists; return loadData(); }).then(function(){ busy(false); S.role==='admin'?showDashboard():showHome(); }).catch(function(){ busy(false); showLogin(); }); }
+  if(saved && !IS_DEMO){ S.pin=saved; busy(true); call('login').catch(function(e){
+      // אין קליטה בפתיחה: נכנסים עם מה ששמור בטלפון
+      var c=lsGet(BOOT_KEY,null); if(e.offline&&c&&c.meta){ return {role:c.meta.role,agent:c.meta.agent,reasons:c.meta.reasons,lists:c.meta.lists}; } throw e;
+    }).then(function(r){ S.role=r.role; S.agent=r.agent; S.reasons=r.reasons; if(r.lists) S.lists=r.lists; return loadData(); }).then(function(){ obFlush(); return true; }).then(function(){ busy(false); S.role==='admin'?showDashboard():showHome(); }).catch(function(){ busy(false); showLogin(); }); }
   else showLogin();
 })();
 </script>

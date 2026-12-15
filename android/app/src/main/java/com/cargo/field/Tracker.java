@@ -194,13 +194,14 @@ public final class Tracker {
         return bm != null ? bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) : -1;
     }
 
-    /** שולח דיווח לשרת (Apps Script). רץ ב-thread נפרד. */
+    static final String K_PENDING = "pendingPings";
+    static final int MAX_PENDING = 16;
+
+    /** שולח דיווח לשרת (Apps Script). רץ ב-thread נפרד. דיווח שלא נשלח נשמר בטלפון ונשלח בפעם הבאה. */
     static boolean post(Context c, Location l, String status, String source) {
         SharedPreferences p = prefs(c);
-        String url = API_URL;
         String pin = p.getString(K_PIN, "");
         if (pin.isEmpty()) return false;
-        HttpURLConnection con = null;
         try {
             JSONObject body = new JSONObject();
             body.put("pin", pin);
@@ -215,9 +216,50 @@ public final class Tracker {
             d.put("status", status);
             d.put("battery", battery(c));
             d.put("source", source);
+            d.put("measuredAt", new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(new java.util.Date()));
             body.put("data", d);
+            boolean ok = send(body);
+            if (ok) flushPending(c);
+            else queue(c, body);
+            return ok;
+        } catch (Exception e) {
+            return false;
+        }
+    }
 
-            con = (HttpURLConnection) new URL(url).openConnection();
+    /** דיווח שנכשל (אין קליטה) נשמר. בסטטוס נרשם מתי נמדד, כי השרת שומר את זמן ההגעה */
+    static synchronized void queue(Context c, JSONObject body) {
+        try {
+            JSONObject d = body.getJSONObject("data");
+            String st = d.optString("status", "ok");
+            d.put("status", ("ok".equals(st) ? "תקין" : st) + " · נשלח באיחור, נמדד " + d.optString("measuredAt").substring(11));
+            SharedPreferences p = prefs(c);
+            org.json.JSONArray arr = new org.json.JSONArray(p.getString(K_PENDING, "[]"));
+            arr.put(body);
+            while (arr.length() > MAX_PENDING) arr.remove(0); // שומרים את האחרונים
+            p.edit().putString(K_PENDING, arr.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+
+    /** שולח את הדיווחים שנשמרו, לפי הסדר. נעצר בכישלון הראשון */
+    static synchronized void flushPending(Context c) {
+        try {
+            SharedPreferences p = prefs(c);
+            org.json.JSONArray arr = new org.json.JSONArray(p.getString(K_PENDING, "[]"));
+            org.json.JSONArray left = new org.json.JSONArray();
+            boolean stop = false;
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject b = arr.getJSONObject(i);
+                if (stop || !send(b)) { stop = true; left.put(b); }
+            }
+            p.edit().putString(K_PENDING, left.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+
+    static boolean send(JSONObject body) {
+        HttpURLConnection con = null;
+        try {
+            con = (HttpURLConnection) new URL(API_URL).openConnection();
             con.setInstanceFollowRedirects(false); // Apps Script מחזיר 302 אחרי שהבקשה כבר נשמרה
             con.setConnectTimeout(10000);
             con.setReadTimeout(15000);
