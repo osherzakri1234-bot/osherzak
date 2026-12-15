@@ -166,23 +166,49 @@ function daysAgo(s){ if(!s) return null; var p=String(s).split('-'); return Math
 var LOGO_FULL='data:image/png;base64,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';
 var LOGO_WORD='data:image/png;base64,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';
 /* ---------- כניסה ---------- */
-function showLogin(){
-  app('<div class="login"><img class="brandlogo" src="'+LOGO_FULL+'" alt="CARGO"><p class="sub">מערכת שטח</p>'+
-      '<p class="muted">הקלד את הקוד שלך</p>'+
-      '<input id="pin" class="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">'+
-      '<div style="height:12px"></div><button class="btn acc" onclick="doLogin()">כניסה</button>'+
-      (IS_DEMO?'<p class="muted small" style="margin-top:20px">תצוגה לדוגמה: סוכן = <b>1234</b> · בעלים = <b>9999</b></p>':'')+
+function showLogin(msg,user){
+  app('<div class="login"><img class="brandlogo" src="'+LOGO_FULL+'" alt="CARGO"><p class="sub">כניסה ללקוחות ולצוות</p>'+
+      '<label class="muted small" for="lu" style="display:block;text-align:right;margin-bottom:4px">שם משתמש, מייל או טלפון</label>'+
+      '<input id="lu" class="pin" style="letter-spacing:0;font-size:17px" type="text" autocomplete="username" dir="ltr" value="'+esc(user||'')+'">'+
+      '<label class="muted small" for="pin" style="display:block;text-align:right;margin:12px 0 4px">סיסמה</label>'+
+      '<input id="pin" class="pin" type="password" autocomplete="current-password" dir="ltr">'+
+      '<div style="height:14px"></div><button class="btn acc" onclick="doLogin()">כניסה</button>'+
+      (msg?'<p class="small" style="color:var(--bad);margin-top:12px">'+esc(msg)+'</p>':'')+
+      (IS_DEMO?'<p class="muted small" style="margin-top:20px">תצוגה לדוגמה: סוכן <b>efi / 1234</b> · בעלים <b>owner / 9999</b> · לקוח <b>shayz / 99999</b></p>':'')+
       '</div>');
-  var p=$('pin'); p.focus(); p.addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
+  var u=$('lu'), p=$('pin'); (user?p:u).focus();
+  [u,p].forEach(function(x){ x.addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); }); });
 }
+/* כניסה אחת: צוות → אפליקציית שטח, לקוח → פורטל ההזמנות. בלי שם משתמש = קוד בלבד (כמו קודם) */
 function doLogin(){
-  S.pin = $('pin').value.trim();
+  var u=$('lu').value.trim(), p=$('pin').value.trim(); if(!p) return toast('הקלידו סיסמה');
+  if(!u){ S.pin=p; return fieldLogin(); }
+  busy(true);
+  publicCall('portalLogin',{user:u,pass:p}).then(function(d){
+    if(d.app==='field'){ S.pin=p; return fieldLogin(); }
+    try{ localStorage.setItem('cargo_portal_token', d.token); }catch(e){}
+    if(IS_DEMO && /claude/.test(location.href)){ busy(false); return toast('בקישור האמיתי הלקוח עובר עכשיו לפורטל. בתצוגה הזו הפורטל פתוח בקישור נפרד',5000); }
+    location.href='portal.html'+(IS_DEMO?'?demo=1':'');
+  }).catch(function(e){
+    // שרת ישן שעוד לא מכיר כניסה משותפת → מנסים כקוד צוות
+    if(e.message==='קוד שגוי'){ S.pin=p; return fieldLogin(); }
+    busy(false); showLogin(e.message,u); });
+}
+function publicCall(action,data){
+  return new Promise(function(res,rej){
+    var req={action:action,data:data||{}}, done=function(r){ if(r&&r.ok) res(r.data); else rej(new Error((r&&r.error)||'שגיאה')); };
+    if(IS_DEMO){ setTimeout(function(){ try{ done(Demo.api(req)); }catch(e){ rej(e); } },250); return; }
+    fetch('https://script.google.com/macros/s/'+API_URL+'/exec',{method:'POST',body:JSON.stringify(req),credentials:'omit',redirect:'follow'})
+      .then(function(r){return r.json();}).then(done).catch(function(){ rej(new Error('אין חיבור — בדקו אינטרנט ונסו שוב')); });
+  });
+}
+function fieldLogin(){
   busy(true);
   call('login').then(function(r){
     S.role=r.role; S.agent=r.agent; S.reasons=r.reasons; if(r.lists) S.lists=r.lists;
     try{ localStorage.setItem('cargo_pin', S.pin); }catch(e){}
     return loadData();
-  }).then(function(){ busy(false); S.role==='admin' ? showDashboard() : showHome(); }).catch(function(e){ fail(e); try{localStorage.removeItem('cargo_pin');}catch(x){} });
+  }).then(function(){ busy(false); S.role==='admin' ? showDashboard() : showHome(); }).catch(function(e){ busy(false); try{localStorage.removeItem('cargo_pin');}catch(x){} showLogin(e.message==='קוד שגוי'?'שם המשתמש או הסיסמה לא נכונים':e.message, $('lu')?$('lu').value:''); });
 }
 function logout(){ try{ localStorage.removeItem('cargo_pin'); }catch(e){} S.pin=''; showLogin(); }
 function loadData(){ return call('bootstrap').then(function(r){ S.d=r.data; restoreActive(); }); }
@@ -858,6 +884,9 @@ function syncP(){ busy(true,'מושך מפריוריטי...'); call('syncPriorit
 (function init(){
   if(IS_DEMO) $('demoBar').innerHTML='<div class="demo">תצוגה לדוגמה — נתונים מומצאים, שום דבר לא נשמר</div>';
   var saved=''; try{ saved=localStorage.getItem('cargo_pin')||''; }catch(e){}
+  // לקוח שכבר נכנס פעם → ישר לפורטל (קישור אחד לכולם)
+  var ptok=''; try{ ptok=localStorage.getItem('cargo_portal_token')||''; }catch(e){}
+  if(!saved && ptok && !IS_DEMO){ location.replace('portal.html'); return; }
   if(saved && !IS_DEMO){ S.pin=saved; busy(true); call('login').then(function(r){ S.role=r.role; S.agent=r.agent; S.reasons=r.reasons; if(r.lists) S.lists=r.lists; return loadData(); }).then(function(){ busy(false); S.role==='admin'?showDashboard():showHome(); }).catch(function(){ busy(false); showLogin(); }); }
   else showLogin();
 })();
@@ -991,6 +1020,11 @@ var Demo = (function(){
 
   return { api:function(req){
     var d=req.data;
+    if(req.action==='portalLogin'){ var u=String(d.user).toLowerCase(), pw=String(d.pass);
+      if((u==='efi'||u==='אפי')&&pw==='1234') return {ok:true,data:{app:'field',role:'agent'}};
+      if(u==='owner'&&pw==='9999') return {ok:true,data:{app:'field',role:'admin'}};
+      if(u==='shayz'&&pw==='99999') return {ok:true,data:{app:'portal',token:'demo',name:'שי זקרי (בדיקה)'}};
+      return {ok:false,error:'שם המשתמש או הסיסמה לא נכונים'}; }
     var role = req.pin==='9999'?'admin':req.pin==='1234'?'agent':null;
     if(!role) return {ok:false,error:'קוד שגוי'};
     switch(req.action){

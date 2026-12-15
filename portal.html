@@ -187,6 +187,34 @@ input:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0
 .catc .vw:hover{background:#7d2629}
 .catc .sm{color:#1d1d1f;background:#fff;border:1px solid #e4e4e7;border-radius:8px;padding:9px 14px;font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
 .catintro{color:#555;font-size:16px;margin:6px 0 0}
+/* אפשרות A: מדף */
+.shelfA{margin-top:18px;display:flex;flex-direction:column;gap:26px}
+.shelfA .row{position:relative;display:flex;gap:22px;overflow-x:auto;padding:6px 6px 0;scroll-snap-type:x proximity}
+.shelfA .row::after{content:'';position:absolute}
+.shelfA .bk{flex:0 0 auto;width:230px;scroll-snap-align:start;border:0;background:none;padding:0;cursor:pointer;text-align:right;font:inherit}
+.shelfA .bk .cv{aspect-ratio:1.41/1;border-radius:4px 10px 10px 4px;background:#ddd center/cover;box-shadow:inset 6px 0 10px -6px rgba(0,0,0,.45),0 14px 18px -12px rgba(0,0,0,.55);transform:perspective(700px) rotateY(-8deg);transform-origin:right center;transition:transform .25s}
+.shelfA .bk:hover .cv{transform:perspective(700px) rotateY(0) translateY(-4px)}
+.shelfA .plank{height:14px;border-radius:3px;background:linear-gradient(#6b4a33,#4b3222);box-shadow:0 8px 14px -6px rgba(0,0,0,.4);margin-top:-2px}
+.shelfA b{display:block;margin-top:10px;font-size:15px}.shelfA span{font-size:12.5px;color:var(--gray)}
+/* אפשרות B: רשימה עם כריכה בצד */
+.listB{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.listB .it{display:grid;grid-template-columns:260px minmax(0,1fr);background:#fff;border:1px solid #e4e4e7;border-radius:14px;overflow:hidden}
+.listB .cv{background:#eee center/cover;min-height:170px;border:0;cursor:pointer}
+.listB .bd{padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.listB h3{margin:0;font-size:20px}.listB .mt{color:var(--gray);font-size:13.5px}
+.listB .ch{display:flex;flex-wrap:wrap;gap:6px}.listB .ch button{border:1px solid var(--line);background:#faf9f7;border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.listB .ac{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+@media(max-width:700px){ .listB .it{grid-template-columns:1fr} .listB .cv{aspect-ratio:1.41/1;min-height:0} }
+/* אפשרות C: מגזין */
+.magC .hero{position:relative;border-radius:18px;overflow:hidden;margin-top:18px;min-height:300px;background:#1d1d1f center/cover;display:flex;align-items:flex-end;cursor:pointer}
+.magC .hero::before{content:'';position:absolute;inset:0;background:linear-gradient(to left,rgba(20,10,10,.85),rgba(20,10,10,.15) 70%)}
+.magC .hero .tx{position:relative;color:#fff;padding:26px 28px;max-width:440px}
+.magC .hero h2{margin:0 0 6px;font-size:32px;line-height:1.1}.magC .hero p{margin:0 0 14px;opacity:.9}
+.magC .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.magC .tile{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1.2/1;background:#ddd center/cover;cursor:pointer;border:0;padding:0;font:inherit;text-align:right}
+.magC .tile .lb{position:absolute;right:0;left:0;bottom:0;padding:22px 14px 12px;color:#fff;background:linear-gradient(to top,rgba(0,0,0,.78),transparent)}
+.magC .tile b{display:block;font-size:16px}.magC .tile small{opacity:.85;font-size:12px}
+@media(max-width:700px){ .magC .grid{grid-template-columns:repeat(2,minmax(0,1fr))} .magC .hero h2{font-size:24px} }
 @media(max-width:700px){ .catg{grid-template-columns:1fr;gap:14px} .catc h3{font-size:18px} }
 .cbell{background:var(--bg);border-radius:12px;padding:12px;margin-top:10px}
 .cbell .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -336,7 +364,7 @@ function searchGo(){ if(S.q.trim().length>=2){ S.view='catalog'; S.cat=''; catal
 /* ---------- כניסה ---------- */
 function login(msg,user){
   render('<div class="login"><div class="box">'+LOGO_FULL.replace('<svg','<svg class="lg"')+'<p class="sub">פורטל הזמנות ללקוחות עסקיים</p>'+
-    '<div class="card" style="padding:18px"><label for="lu">מייל או טלפון</label><input type="text" id="lu" autocomplete="username" inputmode="email" dir="ltr" style="text-align:right" value="'+esc(user||'')+'">'+
+    '<div class="card" style="padding:18px"><label for="lu">שם משתמש, מייל או טלפון</label><input type="text" id="lu" autocomplete="username" inputmode="email" dir="ltr" style="text-align:right" value="'+esc(user||'')+'">'+
     '<label for="lp">סיסמה</label><input type="password" id="lp" autocomplete="current-password" dir="ltr" style="text-align:right" onkeydown="if(event.key===\'Enter\')doLogin()">'+
     '<p class="muted small" style="margin:6px 0 16px">בכניסה הראשונה: הסיסמה היא מספר הלקוח שלכם אצלנו (מופיע בחשבונית).</p>'+
     '<button class="btn" onclick="doLogin()">כניסה</button>'+(msg?'<p class="small" style="color:var(--bad);text-align:center;margin-bottom:0">'+esc(msg)+'</p>':'')+'</div>'+
@@ -344,7 +372,7 @@ function login(msg,user){
 }
 function doLogin(){
   var u=$('lu').value.trim(), p=$('lp').value.trim(); if(!u||!p) return toast('מלאו מייל/טלפון וסיסמה');
-  busy(true); call('portalLogin',{user:u,pass:p}).then(function(r){ S.token=r.token; store('cargo_portal_token',r.token); return load(); }).catch(function(e){ busy(false); login(e.message,u); var lp=$('lp'); if(lp) lp.focus(); });
+  busy(true); call('portalLogin',{user:u,pass:p}).then(function(r){ if(r.app==='field'){ store('cargo_pin',p); if(IS_DEMO&&/claude/.test(location.href)){ busy(false); login('בקישור האמיתי הצוות עובר עכשיו לאפליקציית השטח. בתצוגה הזו היא בקישור נפרד',u); return; } location.href='./'+(IS_DEMO?'?demo=1':''); return; } S.token=r.token; store('cargo_portal_token',r.token); return load(); }).catch(function(e){ busy(false); login(e.message,u); var lp=$('lp'); if(lp) lp.focus(); });
 }
 function load(){ if(!S.data) render('<div class="boot">'+LOADER+'</div>'); else busy(true); return call('portalData').then(function(d){ busy(false); S.data=d; prepare(); var hm=location.hash.match(/cat=([a-z]+)(?:&p=(\d+))?/); if(hm&&catByKey(hm[1])) openCat(hm[1],hm[2]?+hm[2]:0); else go('home'); }).catch(function(e){ busy(false); if(!S.data&&S.token) login(e.message); else fail(e); }); }
 function logout(silent){ store('cargo_portal_token',null); S.token=''; S.data=null; login(silent?'צריך להתחבר מחדש':''); }
@@ -540,7 +568,20 @@ function catSearch(id,only){
 }
 var CAT_ORDER=['all','shoes','winter','dagmach','bermuda','tactical','safety'];
 var CAT_TITLE={all:'קטלוג כל הפריטים',shoes:'קטלוג נעליים',winter:'קטלוג ביגוד חורף',dagmach:'קטלוג דגמ"חים',bermuda:'קטלוג ברמודות',tactical:'קטלוג טקטי וצבאי',safety:'קטלוג בטיחות וזוהרים'};
+function catItems(){ return CAT_ORDER.map(catByKey).filter(Boolean).concat(CATALOGS.items.filter(function(x){return CAT_ORDER.indexOf(x.key)<0;})); }
+function catCover(x){ return x.coverData||catImg(x.key,1); }
+function catTop(){ return '<h1 style="margin:0">קטלוגים</h1><p class="catintro">כל הקטלוגים של CARGO במקום אחד. מדפדפים, מזמינים ישר מהעמוד לפי צבע ומידה, ומורידים PDF.</p>'+catSearchHtml('cq','','חיפוש בכל הקטלוגים — שם פריט או מק"ט'); }
+function catChips(x,max){ var seen={}; return (CATALOGS.pages[x.key]||[]).filter(function(p){ if(!p[1]||seen[p[1]]) return false; seen[p[1]]=1; return true; }).slice(0,max).map(function(p){ return '<button onclick="openCat(\''+x.key+'\','+p[0]+')">'+esc(p[1])+'</button>'; }).join(''); }
+var CAT_STYLE='site';
 function catalogs(){
+  if(CAT_STYLE==='shelf'){ var all=catItems(), rows=[all.slice(0,4),all.slice(4)];
+    return render(shell(catTop()+'<div class="shelfA">'+rows.map(function(r){ return '<div><div class="row">'+r.map(function(x){ return '<button class="bk" onclick="openCat(\''+x.key+'\')"><div class="cv" style="background-image:url(\''+catCover(x)+'\')"></div><b>'+esc(CAT_TITLE[x.key]||x.title)+'</b><span>'+(x.products||0)+' פריטים · '+x.pages+' עמודים</span></button>'; }).join('')+'</div><div class="plank"></div></div>'; }).join('')+'</div>')); }
+  if(CAT_STYLE==='list'){ return render(shell(catTop()+'<div class="listB">'+catItems().map(function(x){ var t=CAT_TITLE[x.key]||x.title;
+    return '<div class="it"><button class="cv" style="background-image:url(\''+catCover(x)+'\')" onclick="openCat(\''+x.key+'\')" aria-label="'+esc(t)+'"></button><div class="bd"><h3>'+esc(t)+'</h3><div class="mt">'+(x.products||0)+' פריטים להזמנה · '+x.pages+' עמודים</div><div class="ch">'+catChips(x,6)+'</div>'+
+      '<div class="ac"><button class="btn sm" onclick="openCat(\''+x.key+'\')">לצפייה והזמנה</button><a class="btn ghost sm" href="'+SITE_BASE+esc(x.file)+'" target="_blank" rel="noopener">PDF</a><a class="btn ghost sm" href="'+waShareUrl(x.key,0)+'" target="_blank" rel="noopener">וואטסאפ</a></div></div></div>'; }).join('')+'</div>')); }
+  if(CAT_STYLE==='mag'){ var its=catItems(), f=its[0];
+    return render(shell(catTop()+'<div class="magC"><div class="hero" style="background-image:url(\''+catCover(f)+'\')" onclick="openCat(\''+f.key+'\')"><div class="tx"><h2>'+esc(CAT_TITLE[f.key]||f.title)+'</h2><p>'+(f.products||0)+' פריטים · '+f.pages+' עמודים — כל מה שיש לנו, בקטלוג אחד</p><span class="btn" style="width:auto;display:inline-flex">לצפייה והזמנה ›</span></div></div>'+
+      '<div class="grid">'+its.slice(1).map(function(x){ return '<button class="tile" style="background-image:url(\''+catCover(x)+'\')" onclick="openCat(\''+x.key+'\')"><span class="lb"><b>'+esc((CAT_TITLE[x.key]||x.title).replace(/^קטלוג /,''))+'</b><small>'+(x.products||0)+' פריטים</small></span></button>'; }).join('')+'</div></div>')); }
   var it=CAT_ORDER.map(catByKey).filter(Boolean).concat(CATALOGS.items.filter(function(x){return CAT_ORDER.indexOf(x.key)<0;}));
   render(shell('<h1 style="margin:0">קטלוגים</h1><p class="catintro">כל הקטלוגים של CARGO במקום אחד. מדפדפים, מזמינים ישר מהעמוד לפי צבע ומידה, ומורידים PDF.</p>'+
     catSearchHtml('cq','','חיפוש בכל הקטלוגים — שם פריט או מק"ט')+
@@ -763,7 +804,7 @@ var Demo=(function(){
     {id:'SO26001',date:'2026-11-20',units:24,number:'SO26001',channel:'סוכן',stage:'סופקה',supplied:true,total:2760,lines:[{sku:'623701-7-44',qty:12},{sku:'623701-7-46',qty:8},{sku:'623701-7-42',qty:4}]},
     {id:'SO25992',date:'2026-11-02',units:30,number:'SO25992',channel:'חנות תל אביב',stage:'סופקה',supplied:true,total:1890,lines:[{sku:'616123-8-XL',qty:20},{sku:'616123-8-L',qty:10}]}];
   return {api:function(req){
-    if(req.action==='portalLogin'){ if(String(req.data.user).toLowerCase()==='shayz'&&String(req.data.pass)==='99999') return {ok:true,data:{token:'demo',name:'שי זקרי (בדיקה)'}}; return {ok:false,error:'שם המשתמש או הסיסמה לא נכונים'}; }
+    if(req.action==='portalLogin'){ var lu=String(req.data.user).toLowerCase(); if((lu==='efi'||lu==='אפי')&&String(req.data.pass)==='1234') return {ok:true,data:{app:'field',role:'agent'}}; if(lu==='shayz'&&String(req.data.pass)==='99999') return {ok:true,data:{app:'portal',token:'demo',name:'שי זקרי (בדיקה)'}}; return {ok:false,error:'שם המשתמש או הסיסמה לא נכונים'}; }
     if(req.token!=='demo') return {ok:false,error:'צריך להתחבר מחדש',relogin:true};
     if(req.action==='portalData') return {ok:true,data:{name:'שי זקרי (בדיקה)',custId:'99999',test:true,showPrices:false,phone:'035162898',site:'https://cargo-new.co.il',products:products,siteProducts:site,mine:mine,orders:orders,
       stages:['התקבלה','אושרה','בהכנה','נשלחה','סופקה'],credit:{limit:30000,used:11250,free:18750,obligo:11250,terms:'שוטף + 60',updated:'14/12 02:30'},payMode:'credit'}};
