@@ -302,7 +302,7 @@ function showPlanEditor(date){
   planDate=date||S.d.today;
   if(planDate===S.d.today && !date){ draft=S.d.plan.map(planToDraft); return renderPlan(); }
   busy(true,'טוען תוכנית...');
-  call('getPlan',{date:planDate}).then(function(rows){ busy(false); draft=(rows||[]).map(planToDraft); renderPlan(); }).catch(fail);
+  call('getPlan',{date:planDate}).then(function(r){ busy(false); draft=((r&&r.data)||[]).map(planToDraft); renderPlan(); }).catch(fail);
 }
 function planToDraft(p){ return {custId:p['מזהה לקוח'], custName:p['שם לקוח'], time:p['שעה מתוכננת'], purpose:p['מטרה'], note:p['הערה פנימית']||'', by:p['נכתב ע"י']||''}; }
 function renderPlan(){
