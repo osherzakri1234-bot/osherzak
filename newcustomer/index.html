@@ -507,7 +507,7 @@ $('#make').onclick=async()=>{
 };
 
 let lastData=null;
-const SCRIPT_URL='__SCRIPT_URL__';
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxAHGyc-wMNcAglYvBo8XdLXZH5B5wTfHj58XOqMqG6DZ7TusUpSiSe8D6ZlpHDyOk2/exec';
 const PAYTXT={transfer:'העברה בנקאית',checks:'שיקים',cash:'מזומן',credit:'אשראי'};
 const DETAIL_LABELS=[['פרטי לקוח'],['company','שם חברה'],['hp','ח.פ / ע.מ'],['address','כתובת העסק'],['email','דוא"ל'],['אנשי קשר'],['c1name','איש קשר 1'],['c1role','תפקיד'],['c1phone','טלפון'],['c1mobile','נייד'],['c1fax','פקס'],['c2name','איש קשר 2'],['c2role','תפקיד'],['c2phone','טלפון'],['c2mobile','נייד'],['c2fax','פקס'],['בנק ותשלום'],['bank','בנק'],['branch','סניף'],['branchNo','מספר סניף'],['account','מספר חשבון'],['pay','אופן תשלום'],['שטר חוב'],['noteDate','תאריך'],['m1name','עושה השטר 1'],['m1id','ת.ז.'],['m2name','עושה השטר 2'],['m2id','ת.ז.'],['amount','סכום'],['amountWords','במילים'],['payDay','מועד פירעון'],['כתב ערבות'],['gDate','תאריך'],['g1name','ערב 1'],['g1id','ת.ז.'],['g1addr','כתובת'],['g1phone','טלפון'],['g1mobile','נייד'],['g1email','דוא"ל'],['g2name','ערב 2'],['g2id','ת.ז.'],['g2addr','כתובת'],['g2phone','טלפון'],['g2mobile','נייד'],['g2email','דוא"ל'],['bizName','בית העסק'],['bizNo','ח.פ'],['debtorName','החייב'],['debtorNo','מספר החייב'],['signDate','תאריך חתימה'],['לשימוש פנימי'],['custNo','מספר לקוח'],['terms','תנאי תשלום'],['obligo','אובליגו'],['internalAgent','סוכן (פנימי)'],['נשלח דרך'],['agentName','שם הסוכן'],['agentPhone','נייד הסוכן']];
 function formFields(d){const v=Object.assign({},d);delete v.website;v.pay=PAYTXT[d.pay]||'';v.internalAgent=d.agent||'';delete v.agent;v.agentName=AG.name||'';v.agentPhone=AG.phone||'';return v}
